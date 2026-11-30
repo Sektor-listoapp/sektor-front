@@ -85,6 +85,7 @@ const CrearNoticia = () => {
             type: NewsEntryType.News,
             uploadedBy: NewsUploadedBy.Sektor,
             videoUrl: mediaType === "video" ? videoUrl : undefined,
+            allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : undefined,
             allowedOrganizationTypes: hasOrganizationTypes
               ? allowedOrganizationTypes
               : undefined,

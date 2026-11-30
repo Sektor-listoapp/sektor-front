@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@apollo/client";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch, faTrash, faPencil } from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
-import { Query, Mutation, NewsType, NewsUploadedBy, NewsVisibility, OrganizationTypes } from "@/lib/sektor-api/__generated__/types";
+import { Query, Mutation, NewsType, NewsUploadedBy, NewsVisibility, OrganizationTypes, UserGroups } from "@/lib/sektor-api/__generated__/types";
 import { ALL_NEWS_QUERY, HOME_NEWS_QUERY } from "@/lib/sektor-api/queries";
 import { DELETE_NEWS, UPDATE_NEWS } from "@/lib/sektor-api/mutations";
 import TextInput from "@/components/ui/text-input";
@@ -89,6 +89,7 @@ const NewsAdminList: React.FC<NewsAdminListProps> = ({ onEdit, onCreate }) => {
                         description: news.description,
                         type: news.type,
                         videoUrl: news.videoUrl || undefined,
+                        allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : undefined,
                         allowedOrganizationTypes: hasOrganizationTypes
                             ? organizationTypes
                             : undefined,

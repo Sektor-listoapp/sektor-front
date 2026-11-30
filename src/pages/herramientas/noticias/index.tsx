@@ -125,6 +125,7 @@ const HerramientasNoticias = () => {
             description: news.description,
             type: news.type,
             videoUrl: news.videoUrl || undefined,
+            allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : undefined,
             allowedOrganizationTypes: hasOrganizationTypes
               ? organizationTypes
               : undefined,
