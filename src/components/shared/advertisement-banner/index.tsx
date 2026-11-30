@@ -39,7 +39,7 @@ const AdvertisementLogo = ({ ad }: { ad: Advertisement }) => {
         alt=""
         aria-hidden="true"
         onError={() => setHasImageError(true)}
-        className="w-10 h-10 md:w-12 md:h-12 rounded-xl object-cover shrink-0 bg-white"
+        className="w-10 h-10 md:w-12 md:h-12 rounded-xl object-contain shrink-0 bg-white"
       />
     );
   }
@@ -125,11 +125,10 @@ const AdvertisementBanner = ({ className }: { className?: string }) => {
           Ver más
           <FontAwesomeIcon icon={faArrowRight} className="w-3.5 h-3.5" />
         </span>
-        <FontAwesomeIcon
-          icon={faChevronRight}
-          className="md:hidden w-4 h-4 shrink-0"
-          aria-hidden="true"
-        />
+        {/* Font Awesome forces display:block on its svg, so md:hidden goes on a wrapper */}
+        <span className="md:hidden shrink-0" aria-hidden="true">
+          <FontAwesomeIcon icon={faChevronRight} className="w-4 h-4" />
+        </span>
       </a>
 
       {hasMultipleAds && (
