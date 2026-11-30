@@ -94,9 +94,8 @@ const NewsAdminList: React.FC<NewsAdminListProps> = ({ onEdit, onCreate }) => {
                             ? organizationTypes
                             : undefined,
                         pendingApproval: false,
-                        visibility: hasOrganizationTypes
-                            ? NewsVisibility.RoleBased
-                            : NewsVisibility.Public,
+                        // Org/role gating lives in allowedRoles/allowedOrganizationTypes; the backend only lists Public news
+                        visibility: NewsVisibility.Public,
                     },
                 },
                 refetchQueries: [{ query: HOME_NEWS_QUERY }, { query: ALL_NEWS_QUERY }],

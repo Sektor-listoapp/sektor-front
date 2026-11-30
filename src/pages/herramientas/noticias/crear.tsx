@@ -89,9 +89,8 @@ const CrearNoticia = () => {
             allowedOrganizationTypes: hasOrganizationTypes
               ? allowedOrganizationTypes
               : undefined,
-            visibility: hasOrganizationTypes
-              ? NewsVisibility.RoleBased
-              : NewsVisibility.Public,
+            // Org/role gating lives in allowedRoles/allowedOrganizationTypes; the backend only lists Public news
+            visibility: NewsVisibility.Public,
           },
           photo: mediaType === "photo" ? photo : undefined,
         },
