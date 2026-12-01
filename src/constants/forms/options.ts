@@ -132,8 +132,15 @@ export const ACADEMY_TYPE_SELECT_OPTION = {
   value: UserGroups.AcademyAdmin,
 };
 
+/** "Otros" at sign-up: technical/sales staff without credentials. */
+export const OTHER_TYPE_SELECT_OPTION = {
+  label: "Otros",
+  value: OrganizationTypes.Other,
+};
+
 export const ADMIN_USER_TYPE_SELECT_OPTIONS = [
   ...ORGANIZATION_TYPE_SELECT_OPTIONS,
+  OTHER_TYPE_SELECT_OPTION,
   ACADEMY_TYPE_SELECT_OPTION,
   CUSTOMER_TYPE_SELECT_OPTION,
 ];
