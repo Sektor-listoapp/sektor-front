@@ -2,18 +2,16 @@ import { useQuery } from "@apollo/client";
 import NoticiasHeader from "@/components/noticias/header";
 import NewsCard from "@/components/noticias/news-card";
 import OldNewsList from "@/components/noticias/old-news-list";
-import { HOME_NEWS_QUERY } from "@/lib/sektor-api/queries";
+import { NEWS_LIST_QUERY } from "@/lib/sektor-api/queries";
 import { Query, NewsType } from "@/lib/sektor-api/__generated__/types";
 import FullScreenLoaderLogo from "@/components/ui/full-screen-loader-logo";
 
 const NoticiasPage = () => {
-    const { data, loading, error } = useQuery<Query>(HOME_NEWS_QUERY, {
-        // fetchPolicy: "network-only",
-    });
+    const { data, loading, error } = useQuery<Query>(NEWS_LIST_QUERY);
 
-    const allNews = (data?.homeNews || []) as NewsType[];
-    console.log('allNews: ', allNews);
-
+    const list = data?.newsAndInterviewsList;
+    const allNews = ([...(list?.news || []), ...(list?.interviews || [])] as NewsType[])
+        .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
     const featuredNews = allNews.slice(0, 3);
 
