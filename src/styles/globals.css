@@ -99,3 +99,13 @@ body {
 .news-description-editor .ql-editor {
   min-height: 160px;
 }
+
+/* Advertisement banner: progress bar that also drives the 6 s rotation */
+@keyframes ad-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}

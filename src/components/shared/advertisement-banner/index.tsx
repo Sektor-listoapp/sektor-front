@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useQuery } from "@apollo/client";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { ACTIVE_ADVERTISEMENTS_QUERY } from "@/lib/sektor-api/queries";
 import { cn } from "@/utils/class-name";
 
+// Only the fields activeAdvertisements returns today. Ads have no description
+// or contact data, so those parts of the design are simply not rendered.
 type Advertisement = {
   id: string;
   title: string;
   sponsorName: string;
-  url: string;
+  url?: string | null;
   imageUrl?: string | null;
 };
 
@@ -17,8 +17,8 @@ type ActiveAdvertisementsQuery = {
   activeAdvertisements: Advertisement[];
 };
 
-const ROTATION_MS = 10000;
-const TICK_MS = 100;
+const ROTATION_MS = 6000;
+const SWIPE_THRESHOLD_PX = 40;
 
 const getInitials = (name: string) =>
   name
@@ -28,29 +28,54 @@ const getInitials = (name: string) =>
     .map((word) => word[0]?.toUpperCase())
     .join("");
 
-const AdvertisementLogo = ({ ad }: { ad: Advertisement }) => {
-  const [hasImageError, setHasImageError] = useState(false);
+const usePrefersReducedMotion = () => {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return reduced;
+};
 
-  if (ad.imageUrl && !hasImageError) {
+const SponsoredPill = ({ className }: { className?: string }) => (
+  <span
+    className={cn(
+      "inline-flex items-center px-2.5 py-1 rounded-full bg-[#F2C32E] text-[#1C2B46] text-xs font-arial-rounded font-bold",
+      className
+    )}
+  >
+    Patrocinado
+  </span>
+);
+
+// Small square logo for the tabs: the ad image, or the sponsor's initials.
+const SponsorAvatar = ({ ad, className }: { ad: Advertisement; className?: string }) => {
+  const [failed, setFailed] = useState(false);
+  if (ad.imageUrl && !failed) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={ad.imageUrl}
         alt=""
         aria-hidden="true"
-        onError={() => setHasImageError(true)}
-        className="w-10 h-10 md:w-12 md:h-12 rounded-xl object-contain shrink-0 bg-white"
+        onError={() => setFailed(true)}
+        className={cn("shrink-0 object-cover bg-white", className)}
       />
     );
   }
-
   return (
-    <div
+    <span
       aria-hidden="true"
-      className="w-10 h-10 md:w-12 md:h-12 rounded-xl shrink-0 bg-[#FFF1C7] text-blue-500 font-extrabold text-sm md:text-base flex items-center justify-center"
+      className={cn(
+        "shrink-0 flex items-center justify-center bg-[#1C2B46] text-white font-arial-rounded font-bold text-xs",
+        className
+      )}
     >
       {getInitials(ad.sponsorName)}
-    </div>
+    </span>
   );
 };
 
@@ -60,101 +85,225 @@ const AdvertisementBanner = ({ className }: { className?: string }) => {
     ACTIVE_ADVERTISEMENTS_QUERY,
     { fetchPolicy: "network-only" }
   );
-
   const ads = (data?.activeAdvertisements ?? []).filter(
-    (ad) => ad?.url && ad?.title
+    (ad) => ad?.title && ad?.sponsorName
   );
-  const [{ activeIndex, elapsed }, setRotation] = useState({
-    activeIndex: 0,
-    elapsed: 0,
-  });
-  const [isPaused, setIsPaused] = useState(false);
-  const hasMultipleAds = ads.length > 1;
 
-  useEffect(() => {
-    if (!hasMultipleAds || isPaused) return;
-    const interval = setInterval(() => {
-      setRotation((prev) =>
-        prev.elapsed + TICK_MS < ROTATION_MS
-          ? { ...prev, elapsed: prev.elapsed + TICK_MS }
-          : { activeIndex: (prev.activeIndex + 1) % ads.length, elapsed: 0 }
-      );
-    }, TICK_MS);
-    return () => clearInterval(interval);
-  }, [hasMultipleAds, isPaused, ads.length]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isTouching, setIsTouching] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const touchStartX = useRef<number | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
 
-  if (!ads.length) return null;
+  const count = ads.length;
+  const hasMultipleAds = count > 1;
+  const autoRotate = hasMultipleAds && !reducedMotion;
+  const isPaused = isHovered || isTouching;
 
-  const safeIndex = activeIndex % ads.length;
+  if (!count) return null;
+
+  const safeIndex = activeIndex % count;
   const ad = ads[safeIndex];
+  const hasImage = Boolean(ad.imageUrl) && !failedImages[ad.id];
+  const href = ad.url || null;
 
-  const goTo = (index: number) => setRotation({ activeIndex: index, elapsed: 0 });
+  const goTo = (index: number) => setActiveIndex(((index % count) + count) % count);
+  const next = () => goTo(safeIndex + 1);
+
+  // The progress bar's CSS animation drives the rotation: when it ends, the next
+  // ad is shown. Re-keying it on every change restarts the 6 s count.
+  const progressStyle: React.CSSProperties = {
+    animation: `ad-progress ${ROTATION_MS}ms linear forwards`,
+    animationPlayState: isPaused ? "paused" : "running",
+  };
+  const progressKey = `${ad.id}-${safeIndex}`;
+
+  const handleTouchStart = (event: React.TouchEvent) => {
+    setIsTouching(true);
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+  };
+  const handleTouchEnd = (event: React.TouchEvent) => {
+    setIsTouching(false);
+    const startX = touchStartX.current;
+    touchStartX.current = null;
+    const endX = event.changedTouches[0]?.clientX;
+    if (!hasMultipleAds || startX === null || endX === undefined) return;
+    const deltaX = endX - startX;
+    if (Math.abs(deltaX) >= SWIPE_THRESHOLD_PX) {
+      goTo(deltaX < 0 ? safeIndex + 1 : safeIndex - 1);
+    }
+  };
+
+  const ctaClass =
+    "inline-flex items-center justify-center gap-2 h-12 md:h-10 px-6 rounded-full bg-[#F2C32E] text-[#1C2B46] font-arial-rounded font-bold text-sm transition-colors hover:bg-[#F6D35F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2C32E]";
 
   return (
     <section
+      aria-roledescription="carrusel"
       aria-label="Publicidad"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
-      className={cn(
-        "relative w-full h-[76px] md:h-[84px] rounded-2xl border border-[#E3E8EE] bg-[#F7F9FB] overflow-hidden font-arial-rounded text-blue-500",
-        className
-      )}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className={cn("w-full font-century-gothic text-[#1C2B46]", className)}
     >
-      <a
-        key={ad.id}
-        href={ad.url}
-        target="_blank"
-        rel="noopener noreferrer sponsored"
-        className="group h-full flex items-center gap-3 md:gap-4 px-3 md:pl-[18px] md:pr-6 animate-ad-in"
+      <h2 className="font-arial-rounded font-extrabold text-[28px] md:text-[36px] leading-tight mb-4 md:mb-6">
+        Publicidad
+      </h2>
+
+      {/* Card */}
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => setIsTouching(false)}
       >
-        <AdvertisementLogo ad={ad} />
-        <div className="flex flex-col gap-1 flex-grow min-w-0">
-          <div className="flex items-center gap-2 text-[11px] md:text-xs text-[#5B6B7C]">
-            <span className="px-1.5 md:px-2 py-px md:py-0.5 rounded-lg md:rounded-[10px] bg-[#E8EDF2] text-[#3F5163] font-bold tracking-wide">
-              Publicidad
-            </span>
-            <span className="truncate">{ad.sponsorName}</span>
+        <article
+          key={ad.id + safeIndex}
+          id="ad-panel"
+          role={hasMultipleAds ? "tabpanel" : undefined}
+          aria-label={`${ad.sponsorName}: ${ad.title}`}
+          className={cn(
+            "motion-safe:animate-ad-in overflow-hidden bg-[#1C2B46] text-white",
+            "rounded-[20px] md:rounded-[28px] flex flex-col md:flex-row",
+            hasImage && "md:h-[170px] lg:h-[200px]"
+          )}
+        >
+          {hasImage && (
+            <div className="relative order-first md:order-last h-[190px] md:h-full md:w-[170px] lg:w-[200px] shrink-0 bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={ad.imageUrl!}
+                alt={`Publicidad de ${ad.sponsorName}`}
+                onError={() =>
+                  setFailedImages((prev) => ({ ...prev, [ad.id]: true }))
+                }
+                // Ads are square creatives and logos with text: contain keeps
+                // them whole (cover cut the "LISTO" wordmark).
+                className="w-full h-full object-contain"
+              />
+              <SponsoredPill className="absolute top-3 left-3 md:hidden" />
+            </div>
+          )}
+
+          <div className="flex-1 min-w-0 flex flex-col justify-center gap-3 md:gap-2.5 p-5 md:px-10 md:py-5">
+            <div className="flex items-center gap-3 min-w-0">
+              <SponsoredPill className={cn(hasImage && "hidden md:inline-flex")} />
+              <span className="text-sm text-[#C9D2E0] truncate">{ad.sponsorName}</span>
+            </div>
+            <h3 className="font-arial-rounded font-extrabold text-[28px] md:text-[24px] lg:text-[30px] leading-[1.08] line-clamp-3 md:line-clamp-2">
+              {ad.title}
+            </h3>
+            {href && (
+              <div className="flex gap-3 mt-1 md:mt-0.5">
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  className={cn(ctaClass, "flex-1 md:flex-none")}
+                >
+                  Ver más
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            )}
           </div>
-          <p className="text-sm md:text-[17px] font-bold leading-tight line-clamp-2 md:truncate">
-            {ad.title}
-          </p>
-        </div>
-        <span className="hidden md:flex items-center gap-1.5 h-10 px-[18px] rounded-full border-[1.5px] border-blue-500 font-bold text-sm shrink-0 transition-colors group-hover:bg-blue-500 group-hover:text-white">
-          Ver más
-          <FontAwesomeIcon icon={faArrowRight} className="w-3.5 h-3.5" />
-        </span>
-        {/* Font Awesome forces display:block on its svg, so md:hidden goes on a wrapper */}
-        <span className="md:hidden shrink-0" aria-hidden="true">
-          <FontAwesomeIcon icon={faChevronRight} className="w-4 h-4" />
-        </span>
-      </a>
+        </article>
+
+        {/* Mobile progress bar */}
+        {autoRotate && (
+          <div className="md:hidden mt-2 h-1 rounded-full bg-[#E3E7EE] overflow-hidden" aria-hidden="true">
+            <div
+              key={progressKey}
+              className="h-full bg-[#F2C32E]"
+              style={progressStyle}
+              onAnimationEnd={next}
+            />
+          </div>
+        )}
+      </div>
 
       {hasMultipleAds && (
         <>
-          <div className="absolute right-3 md:right-6 top-2 flex gap-1 md:gap-1.5">
-            {ads.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-label={`Anuncio ${index + 1}`}
-                aria-current={index === safeIndex}
-                onClick={() => goTo(index)}
-                className={cn(
-                  "h-1 md:h-1.5 rounded-full p-0 border-0 transition-all duration-300",
-                  index === safeIndex
-                    ? "w-3.5 md:w-[18px] bg-blue-500"
-                    : "w-1 md:w-1.5 bg-[#C9D2DC]"
-                )}
-              />
-            ))}
-          </div>
+          {/* Tabs: cards on desktop, pills on mobile */}
           <div
-            aria-hidden="true"
-            className="absolute left-0 bottom-0 h-0.5 bg-blue-500/35"
-            style={{ width: `${(elapsed / ROTATION_MS) * 100}%` }}
-          />
+            role="tablist"
+            aria-label="Anuncios"
+            className="mt-4 flex gap-2 md:gap-3 overflow-x-auto pb-1 [scrollbar-width:thin]"
+          >
+            {ads.map((item, index) => {
+              const selected = index === safeIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls="ad-panel"
+                  onClick={() => goTo(index)}
+                  className={cn(
+                    "relative shrink-0 flex items-center gap-2 md:gap-3 text-left border transition-colors overflow-hidden",
+                    "min-h-12 rounded-full pl-1.5 pr-4 md:pr-4 md:pl-3 md:py-3 md:rounded-2xl md:flex-1 md:min-w-[220px]",
+                    selected
+                      ? "bg-white border-[#1C2B46]"
+                      : "bg-[#F4F5F7] border-transparent hover:border-[#B9C2D0]"
+                  )}
+                >
+                  <SponsorAvatar
+                    ad={item}
+                    className="w-9 h-9 rounded-full md:w-10 md:h-10 md:rounded-lg"
+                  />
+                  <span className="min-w-0 flex flex-col">
+                    <span className="text-sm md:text-xs font-bold md:font-normal md:text-[#4A5A73] truncate">
+                      {item.sponsorName}
+                    </span>
+                    <span className="hidden md:block text-sm font-arial-rounded font-bold truncate">
+                      {item.title}
+                    </span>
+                  </span>
+                  {/* Desktop progress bar, filled while this ad is on screen */}
+                  {autoRotate && (
+                    <span
+                      aria-hidden="true"
+                      className="hidden md:block absolute left-0 right-0 bottom-0 h-1 bg-[#E3E7EE]"
+                    >
+                      {selected && (
+                        <span
+                          key={progressKey}
+                          className="block h-full bg-[#F2C32E]"
+                          style={progressStyle}
+                          onAnimationEnd={next}
+                        />
+                      )}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Mobile pagination dots */}
+          <div className="md:hidden mt-3 flex justify-center items-center gap-1.5">
+            {ads.map((item, index) => {
+              const selected = index === safeIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={`Ver anuncio ${index + 1} de ${count}: ${item.sponsorName}`}
+                  aria-current={selected}
+                  onClick={() => goTo(index)}
+                  // 24 px tall hit area around the 8 px dot
+                  className="h-6 flex items-center"
+                >
+                  <span
+                    className={cn(
+                      "block h-2 rounded-full transition-all duration-300",
+                      selected ? "w-6 bg-[#1C2B46]" : "w-2 bg-[#B9C2D0]"
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </div>
         </>
       )}
     </section>
