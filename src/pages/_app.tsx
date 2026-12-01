@@ -8,6 +8,7 @@ import { ApolloProvider } from "@apollo/client";
 import createSektorApiClient from "@/lib/sektor-api/conflg/client";
 import { Flip, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import "quill/dist/quill.snow.css";
 import { motion } from "framer-motion";
 import "dayjs/locale/es-us";
 import dayjs from "dayjs";

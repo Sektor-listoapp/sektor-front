@@ -1,3 +1,5 @@
+import { parseNewsDescription, registerAppFormats } from './news-description';
+
 export const quillDeltaToHtml = (delta: string | object | null | undefined): string => {
     if (!delta) return '';
 
@@ -22,32 +24,20 @@ export const quillDeltaToHtml = (delta: string | object | null | undefined): str
     }
 
     try {
-        let deltaObj: unknown;
-
-        if (typeof delta === 'string') {
-            try {
-                deltaObj = JSON.parse(delta);
-            } catch {
-                return delta;
-            }
-        } else {
-            deltaObj = delta;
-        }
-
-        if (Array.isArray(deltaObj)) {
-          
-            const QuillModule = require('quill');
-            const Quill = QuillModule.default || QuillModule;
-            const tempDiv = document.createElement('div');
-            const quill = new Quill(tempDiv);
-            quill.setContents(deltaObj);
-            return quill.root.innerHTML;
-        }
-
-        return typeof delta === 'string' ? delta : String(delta);
+        // Same parsing as the editor: app colors (#AARRGGBB) become CSS colors and
+        // legacy plain-text descriptions keep their **bold**.
+        const ops = parseNewsDescription(
+            typeof delta === 'string' ? delta : JSON.stringify(delta)
+        );
+        const QuillModule = require('quill');
+        const Quill = QuillModule.default || QuillModule;
+        registerAppFormats(Quill);
+        const tempDiv = document.createElement('div');
+        const quill = new Quill(tempDiv);
+        quill.setContents(ops);
+        return quill.root.innerHTML;
     } catch (error) {
         console.error('Error converting Quill Delta to HTML:', error);
         return typeof delta === 'string' ? delta : JSON.stringify(delta);
     }
 };
-

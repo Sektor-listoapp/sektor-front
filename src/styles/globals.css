@@ -83,3 +83,19 @@ body {
   display: none;
 }
 
+
+/* News description editor (Quill, same toolbar as the app) */
+.news-description-editor .ql-toolbar.ql-snow,
+.news-description-editor .ql-container.ql-snow {
+  border: 0;
+}
+.news-description-editor .ql-toolbar.ql-snow {
+  border-bottom: 1px solid #e5e7eb;
+}
+.news-description-editor .ql-container {
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+.news-description-editor .ql-editor {
+  min-height: 160px;
+}

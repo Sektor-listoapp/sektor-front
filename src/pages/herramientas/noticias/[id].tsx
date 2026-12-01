@@ -8,6 +8,7 @@ import withAuth from "@/components/shared/with-auth";
 import HerramientasHeader from "@/components/herramientas/header";
 import Button from "@/components/ui/button";
 import RoleSelector from "@/components/herramientas/noticias/role-selector";
+import NewsDescriptionEditor from "@/components/herramientas/noticias/news-description-editor";
 import FullScreenLoaderLogo from "@/components/ui/full-screen-loader-logo";
 import { useAuthStore } from "@/store/auth";
 import { useShallow } from "zustand/shallow";
@@ -24,7 +25,6 @@ import { UPDATE_NEWS } from "@/lib/sektor-api/mutations";
 import { ROUTES } from "@/constants/router";
 import { toast } from "react-toastify";
 import { cn } from "@/utils/class-name";
-import { quillDeltaToText } from "@/utils/quill-delta-to-text";
 import ImageCropModal from "@/components/ui/image-crop-modal";
 
 const { Admin, News } = UserGroups;
@@ -33,6 +33,7 @@ const EditarNoticia = () => {
   const router = useRouter();
   const { id } = router.query;
   const userGroup = useAuthStore(useShallow((state) => state.user?.group));
+  const userName = useAuthStore(useShallow((state) => state.user?.name));
   const isAdmin = userGroup === Admin;
   const isNews = userGroup === News;
 
@@ -44,6 +45,7 @@ const EditarNoticia = () => {
   const [videoUrl, setVideoUrl] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [descriptionText, setDescriptionText] = useState("");
   const [allowedOrganizationTypes, setAllowedOrganizationTypes] = useState<
     OrganizationTypes[]
   >([]);
@@ -64,9 +66,7 @@ const EditarNoticia = () => {
 
   useEffect(() => {
     if (news) {
-      console.log("Setting news data:", news);
       setTitle(news.title);
-      setDescription(quillDeltaToText(news.description));
       setVideoUrl(news.videoUrl || "");
       setPhotoPreview(news.photoUrl || null);
       setAllowedOrganizationTypes(
@@ -116,7 +116,7 @@ const EditarNoticia = () => {
   };
 
   const handleSubmit = async () => {
-    if (!title || !description) {
+    if (!title.trim() || !descriptionText) {
       toast.error("Por favor completa el título y la descripción");
       return;
     }
@@ -137,10 +137,13 @@ const EditarNoticia = () => {
             description,
             type: news.type,
             videoUrl: mediaType === "video" ? videoUrl : undefined,
-            allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : undefined,
+            authorName: news.authorName || userName || undefined,
+            // Like the app: empty lists (not undefined) so clearing the selection
+            // also clears a previous restriction.
+            allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : [],
             allowedOrganizationTypes: hasOrganizationTypes
               ? allowedOrganizationTypes
-              : undefined,
+              : [],
             // Org/role gating lives in allowedRoles/allowedOrganizationTypes; the backend only lists Public news
             visibility: NewsVisibility.Public,
           },
@@ -375,34 +378,16 @@ const EditarNoticia = () => {
         {/* Description Editor */}
         <div className="mb-10">
           <p className="text-blue-500 text-sm mb-3">Desarrolla la noticia</p>
-          <div className="relative w-full max-w-[700px]">
-            <textarea
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder=""
-              className="w-full min-h-[140px] sm:min-h-[160px] p-4 pr-20 resize-none focus:outline-none text-gray-700 text-sm bg-gray-100 rounded-lg border-0"
+          {news && (
+            <NewsDescriptionEditor
+              key={news.id}
+              initialValue={news.description}
+              onChange={(value, text) => {
+                setDescription(value);
+                setDescriptionText(text);
+              }}
             />
-
-            <div className="absolute top-3 right-3 flex items-center gap-2 text-xs">
-              <button
-                onClick={() => {
-                  const textarea = document.getElementById("description") as HTMLTextAreaElement;
-                  const start = textarea.selectionStart;
-                  const end = textarea.selectionEnd;
-                  const selectedText = description.substring(start, end);
-                  const newText = description.substring(0, start) + `**${selectedText}**` + description.substring(end);
-                  setDescription(newText);
-                }}
-                className="font-bold text-gray-500 hover:text-blue-500"
-                title="Negrita"
-              >
-                N
-              </button>
-              <span className="text-gray-300">|</span>
-              <span className="text-gray-500">Color</span>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Role Selector */}
