@@ -1,10 +1,12 @@
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@apollo/client";
 import NoticiasHeader from "@/components/noticias/header";
 import NewsCard from "@/components/noticias/news-card";
-import OldNewsList from "@/components/noticias/old-news-list";
 import { NEWS_LIST_QUERY } from "@/lib/sektor-api/queries";
 import { Query, NewsType } from "@/lib/sektor-api/__generated__/types";
 import FullScreenLoaderLogo from "@/components/ui/full-screen-loader-logo";
+
+const PAGE_SIZE = 5;
 
 const NoticiasPage = () => {
     const { data, loading, error } = useQuery<Query>(NEWS_LIST_QUERY);
@@ -15,8 +17,27 @@ const NoticiasPage = () => {
 
     const featuredNews = allNews.slice(0, 3);
 
-    const moreNews = allNews.slice(3, 7);
-    const oldNews = allNews.slice(7);
+    const restNews = allNews.slice(3);
+    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+    const moreNews = restNews.slice(0, visibleCount);
+    const hasMore = visibleCount < restNews.length;
+
+    // Infinite scroll: when the sentinel under the list comes into view, show 5 more.
+    const sentinelRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const sentinel = sentinelRef.current;
+        if (!sentinel || !hasMore) return;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    setVisibleCount((count) => count + PAGE_SIZE);
+                }
+            },
+            { rootMargin: "200px" }
+        );
+        observer.observe(sentinel);
+        return () => observer.disconnect();
+    }, [hasMore, visibleCount]);
 
     if (loading && !data) {
         return (
@@ -73,24 +94,18 @@ const NoticiasPage = () => {
                 </section>
 
 
-                <section className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="lg:col-span-2">
-                        <h2 className="text-xl font-bold text-blue-500 mb-6">Más noticias</h2>
-                        <div className="flex flex-col gap-6">
-                            {moreNews.length > 0 ? (
-                                moreNews.map((news) => (
-                                    <NewsCard key={news.id} news={news} variant="horizontal" />
-                                ))
-                            ) : (
-                                <p className="text-gray-500">No hay más noticias disponibles</p>
-                            )}
-                        </div>
+                <section>
+                    <h2 className="text-xl font-bold text-blue-500 mb-6">Más noticias</h2>
+                    <div className="flex flex-col gap-6">
+                        {moreNews.length > 0 ? (
+                            moreNews.map((news) => (
+                                <NewsCard key={news.id} news={news} variant="horizontal" />
+                            ))
+                        ) : (
+                            <p className="text-gray-500">No hay más noticias disponibles</p>
+                        )}
                     </div>
-
-
-                    <div className="lg:col-span-1">
-                        <OldNewsList news={oldNews} />
-                    </div>
+                    {hasMore && <div ref={sentinelRef} aria-hidden="true" className="h-px" />}
                 </section>
             </main>
         </div>
