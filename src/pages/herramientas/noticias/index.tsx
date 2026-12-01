@@ -9,6 +9,7 @@ import TextInput from "@/components/ui/text-input";
 import Button from "@/components/ui/button";
 import NewsAdminCard from "@/components/herramientas/noticias/news-admin-card";
 import DeleteNewsModal from "@/components/herramientas/noticias/delete-news-modal";
+import { restrictsOrganizationTypes } from "@/components/herramientas/noticias/role-selector";
 import { useAuthStore } from "@/store/auth";
 import { useShallow } from "zustand/shallow";
 import {
@@ -115,7 +116,7 @@ const HerramientasNoticias = () => {
     try {
       const organizationTypes =
         (news.allowedOrganizationTypes as OrganizationTypes[]) || [];
-      const hasOrganizationTypes = organizationTypes.length > 0;
+      const hasOrganizationTypes = restrictsOrganizationTypes(organizationTypes);
 
       await updateNews({
         variables: {
@@ -125,10 +126,10 @@ const HerramientasNoticias = () => {
             description: news.description,
             type: news.type,
             videoUrl: news.videoUrl || undefined,
-            allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : undefined,
+            allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : [],
             allowedOrganizationTypes: hasOrganizationTypes
               ? organizationTypes
-              : undefined,
+              : [],
             pendingApproval: false,
             // Org/role gating lives in allowedRoles/allowedOrganizationTypes; the backend only lists Public news
             visibility: NewsVisibility.Public,

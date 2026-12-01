@@ -7,7 +7,9 @@ import { Upload } from "antd";
 import withAuth from "@/components/shared/with-auth";
 import HerramientasHeader from "@/components/herramientas/header";
 import Button from "@/components/ui/button";
-import RoleSelector from "@/components/herramientas/noticias/role-selector";
+import RoleSelector, {
+  restrictsOrganizationTypes,
+} from "@/components/herramientas/noticias/role-selector";
 import NewsDescriptionEditor from "@/components/herramientas/noticias/news-description-editor";
 import { useAuthStore } from "@/store/auth";
 import { useShallow } from "zustand/shallow";
@@ -78,7 +80,7 @@ const CrearNoticia = () => {
     }
 
     try {
-      const hasOrganizationTypes = allowedOrganizationTypes.length > 0;
+      const hasOrganizationTypes = restrictsOrganizationTypes(allowedOrganizationTypes);
 
       await createNews({
         variables: {

@@ -7,7 +7,9 @@ import { Upload } from "antd";
 import withAuth from "@/components/shared/with-auth";
 import HerramientasHeader from "@/components/herramientas/header";
 import Button from "@/components/ui/button";
-import RoleSelector from "@/components/herramientas/noticias/role-selector";
+import RoleSelector, {
+  restrictsOrganizationTypes,
+} from "@/components/herramientas/noticias/role-selector";
 import NewsDescriptionEditor from "@/components/herramientas/noticias/news-description-editor";
 import FullScreenLoaderLogo from "@/components/ui/full-screen-loader-logo";
 import { useAuthStore } from "@/store/auth";
@@ -127,7 +129,7 @@ const EditarNoticia = () => {
     }
 
     try {
-      const hasOrganizationTypes = allowedOrganizationTypes.length > 0;
+      const hasOrganizationTypes = restrictsOrganizationTypes(allowedOrganizationTypes);
 
       await updateNews({
         variables: {
@@ -167,7 +169,7 @@ const EditarNoticia = () => {
     try {
       const organizationTypes =
         (news.allowedOrganizationTypes as OrganizationTypes[]) || [];
-      const hasOrganizationTypes = organizationTypes.length > 0;
+      const hasOrganizationTypes = restrictsOrganizationTypes(organizationTypes);
 
       await updateNews({
         variables: {
@@ -177,10 +179,10 @@ const EditarNoticia = () => {
             description: news.description,
             type: news.type,
             videoUrl: news.videoUrl || undefined,
-            allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : undefined,
+            allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : [],
             allowedOrganizationTypes: hasOrganizationTypes
               ? organizationTypes
-              : undefined,
+              : [],
             pendingApproval: false,
             // Org/role gating lives in allowedRoles/allowedOrganizationTypes; the backend only lists Public news
             visibility: NewsVisibility.Public,

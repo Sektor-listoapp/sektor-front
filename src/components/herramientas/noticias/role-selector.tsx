@@ -36,6 +36,13 @@ const roleOptions = [
   },
 ];
 
+// Selecting every type (or none) means no restriction: the news is shown to
+// everyone, including visitors without a session.
+export const restrictsOrganizationTypes = (types: OrganizationTypes[] | null | undefined) => {
+  const selected = new Set(types || []);
+  return selected.size > 0 && roleOptions.some((option) => !selected.has(option.value));
+};
+
 const RoleSelector: React.FC<RoleSelectorProps> = ({
   selectedRoles,
   onChange,
@@ -51,7 +58,10 @@ const RoleSelector: React.FC<RoleSelectorProps> = ({
     }
   };
 
+  const restricted = restrictsOrganizationTypes(selectedRoles);
+
   return (
+    <div>
     <div className="flex flex-wrap gap-4 sm:gap-6">
       {roleOptions.map((option) => {
         const isSelected = selectedRoles.includes(option.value);
@@ -92,6 +102,12 @@ const RoleSelector: React.FC<RoleSelectorProps> = ({
           </button>
         );
       })}
+    </div>
+    <p className="mt-3 text-xs text-gray-500">
+      {restricted
+        ? "Solo la verán los miembros con sesión iniciada de los tipos seleccionados."
+        : "La verá todo el mundo, incluso sin iniciar sesión."}
+    </p>
     </div>
   );
 };

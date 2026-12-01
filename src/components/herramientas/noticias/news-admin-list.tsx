@@ -12,6 +12,7 @@ import Button from "@/components/ui/button";
 import { Modal } from "antd";
 import { toast } from "react-toastify";
 import FullScreenLoaderLogo from "@/components/ui/full-screen-loader-logo";
+import { restrictsOrganizationTypes } from "./role-selector";
 
 interface NewsAdminListProps {
     onEdit: (news: NewsType) => void;
@@ -79,7 +80,7 @@ const NewsAdminList: React.FC<NewsAdminListProps> = ({ onEdit, onCreate }) => {
         try {
             const organizationTypes =
                 (news.allowedOrganizationTypes as OrganizationTypes[]) || [];
-            const hasOrganizationTypes = organizationTypes.length > 0;
+            const hasOrganizationTypes = restrictsOrganizationTypes(organizationTypes);
 
             await updateNews({
                 variables: {
@@ -89,10 +90,10 @@ const NewsAdminList: React.FC<NewsAdminListProps> = ({ onEdit, onCreate }) => {
                         description: news.description,
                         type: news.type,
                         videoUrl: news.videoUrl || undefined,
-                        allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : undefined,
+                        allowedRoles: hasOrganizationTypes ? [UserGroups.Member] : [],
                         allowedOrganizationTypes: hasOrganizationTypes
                             ? organizationTypes
-                            : undefined,
+                            : [],
                         pendingApproval: false,
                         // Org/role gating lives in allowedRoles/allowedOrganizationTypes; the backend only lists Public news
                         visibility: NewsVisibility.Public,
