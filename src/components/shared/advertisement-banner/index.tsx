@@ -168,7 +168,10 @@ const AdvertisementBanner = ({ className }: { className?: string }) => {
           )}
         >
           {hasImage && (
-            <div className="relative order-first md:order-last h-[190px] md:h-full md:w-[170px] lg:w-[200px] shrink-0 bg-white">
+            // Same 170:140 box as the app card (see AD_IMAGE_ASPECT), so the
+            // art uploaded from Herramientas > Publicidad fills it exactly:
+            // full width on mobile, 206×170 / 243×200 on desktop.
+            <div className="relative order-first md:order-last w-full aspect-[170/140] md:aspect-auto md:h-full md:w-[206px] lg:w-[243px] shrink-0 bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={ad.imageUrl!}
@@ -176,8 +179,8 @@ const AdvertisementBanner = ({ className }: { className?: string }) => {
                 onError={() =>
                   setFailedImages((prev) => ({ ...prev, [ad.id]: true }))
                 }
-                // Ads are square creatives and logos with text: contain keeps
-                // them whole (cover cut the "LISTO" wordmark).
+                // The box matches the art ratio; contain keeps older uploads
+                // with another ratio whole instead of cutting them.
                 className="w-full h-full object-contain"
               />
               <SponsoredPill className="absolute top-3 left-3 md:hidden" />

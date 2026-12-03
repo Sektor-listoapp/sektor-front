@@ -16,6 +16,13 @@ export interface CropImageOptions {
     rounded?: boolean;
     /** Max output width in px, to keep uploads light. Default 1600. */
     maxWidth?: number;
+    /** Exact output size; overrides maxWidth. */
+    outputSize?: { width: number; height: number };
+    /**
+     * Fills the parts of the crop that fall outside the image (zoomed out
+     * below 100%). Without it those parts stay transparent.
+     */
+    background?: string;
 }
 
 export const cropImage = async (
@@ -24,7 +31,7 @@ export const cropImage = async (
     quality: number = 0.8,
     options: CropImageOptions = {}
 ): Promise<CropResult> => {
-    const { rounded = true, maxWidth = 1600 } = options;
+    const { rounded = true, maxWidth = 1600, outputSize, background } = options;
 
     return new Promise((resolve, reject) => {
         const image = new Image();
@@ -40,12 +47,14 @@ export const cropImage = async (
             }
 
             const scale = crop.width > maxWidth ? maxWidth / crop.width : 1;
-            const width = Math.round(crop.width * scale);
-            const height = Math.round(crop.height * scale);
+            const width = outputSize?.width ?? Math.round(crop.width * scale);
+            const height = outputSize?.height ?? Math.round(crop.height * scale);
 
             canvas.width = width;
             canvas.height = height;
 
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.save();
 
             if (rounded) {
@@ -64,16 +73,22 @@ export const cropImage = async (
                 ctx.clip();
             }
 
+            if (background) {
+                ctx.fillStyle = background;
+                ctx.fillRect(0, 0, width, height);
+            }
+
+            // Map the crop area onto the canvas. Written out instead of the
+            // 9-argument drawImage so a crop that goes past the image edges
+            // (zoom out) is placed correctly in every browser.
+            const scaleX = width / crop.width;
+            const scaleY = height / crop.height;
             ctx.drawImage(
                 image,
-                crop.x,
-                crop.y,
-                crop.width,
-                crop.height,
-                0,
-                0,
-                width,
-                height
+                -crop.x * scaleX,
+                -crop.y * scaleY,
+                image.naturalWidth * scaleX,
+                image.naturalHeight * scaleY
             );
 
             ctx.restore();

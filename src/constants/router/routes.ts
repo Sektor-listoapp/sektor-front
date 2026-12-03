@@ -13,6 +13,7 @@ export const ROUTES = {
   ADMIN_NEWS: "/herramientas/noticias",
   ADMIN_METRICS: "/herramientas/metricas",
   ADMIN_PAYMENTS: "/herramientas/pagos",
+  ADMIN_ADVERTISING: "/herramientas/publicidad",
   NOTICIAS: "/noticias",
   ACADEMY: "/academia",
   ACADEMY_MY_COURSES: "/academia/mis-cursos",

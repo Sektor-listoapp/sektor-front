@@ -79,6 +79,7 @@ const Navbar = ({ className, variant = "dark", ...props }: NavbarProps) => {
       { label: "Noticias", href: ROUTES.ADMIN_NEWS },
       { label: "Pagos", href: ROUTES.ADMIN_PAYMENTS },
       { label: "Métricas", href: ROUTES.ADMIN_METRICS },
+      { label: "Publicidad", href: ROUTES.ADMIN_ADVERTISING },
     ]
     : [
       { label: "Noticias", href: ROUTES.ADMIN_NEWS },

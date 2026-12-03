@@ -98,6 +98,20 @@ const HerramientasHeader = () => {
               Métricas
             </Link>
           )}
+          {isAdmin && (
+            <Link
+              href={ROUTES.ADMIN_ADVERTISING}
+              className={cn(
+                "text-blue-500 hover:text-blue-400 transition-colors focus:outline-none",
+                {
+                  "underline underline-offset-4":
+                    pathname === ROUTES.ADMIN_ADVERTISING,
+                }
+              )}
+            >
+              Publicidad
+            </Link>
+          )}
         </nav>
 
 
