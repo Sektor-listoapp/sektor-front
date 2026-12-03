@@ -97,6 +97,8 @@ const PagosPage = () => {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<AdminPaymentRow | null>(null);
   const [creating, setCreating] = useState(false);
+  const [mobileVisible, setMobileVisible] = useState(20);
+  useEffect(() => setMobileVisible(20), [kind, status, search, range, withInvoice, planState]);
 
   // Search as you type, without a request per keystroke.
   useEffect(() => {
@@ -405,13 +407,13 @@ const PagosPage = () => {
             />
             Solo con factura emitida
           </label>
-          <label className="ml-auto relative">
+          <label className="relative w-full md:w-auto md:ml-auto">
             <span className="sr-only">Buscar</span>
             <input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Nombre, correo, referencia…"
-              className="h-9 pl-3 pr-9 rounded-full border-gray-300 text-sm w-64"
+              className="h-9 pl-3 pr-9 rounded-full border-gray-300 text-sm w-full md:w-64"
             />
             <FontAwesomeIcon icon={faSearch} className="absolute right-3 top-2.5 w-3.5 text-gray-400" />
           </label>
@@ -421,7 +423,68 @@ const PagosPage = () => {
           {listQuery.error && (
             <p className="text-sm text-red-700">No se pudieron cargar los pagos: {listQuery.error.message}</p>
           )}
+          {/* Mobile: one card per payment */}
+          <ul className="md:hidden flex flex-col gap-3">
+            {listQuery.loading && <li className="text-sm text-gray-500 py-6 text-center">Cargando…</li>}
+            {!listQuery.loading && rows.length === 0 && (
+              <li className="text-sm text-gray-500 py-6 text-center">No hay pagos con estos filtros.</li>
+            )}
+            {rows.slice(0, mobileVisible).map((row) => (
+              <li key={row.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelected(row)}
+                  className={cn(
+                    "w-full text-left rounded-2xl border border-gray-200 p-4 flex flex-col gap-2",
+                    (row.status === "Pending" || row.status === "Processing") && "bg-amber-50"
+                  )}
+                >
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block font-bold truncate">{row.payer?.name ?? "—"}</span>
+                      <span className="block text-xs text-gray-500 truncate">
+                        {row.payer?.typeLabel} · {dateTime(row.paidAt ?? row.createdAt)}
+                      </span>
+                    </span>
+                    <span className="text-right shrink-0 tabular-nums">
+                      <span className="block font-bold">{usd(row.amountUsd)}</span>
+                      <span className="block text-xs text-gray-500">{ves(row.amountVes)}</span>
+                    </span>
+                  </span>
+                  <span className="flex flex-wrap items-center gap-2 text-xs">
+                    {isCourse ? (
+                      <span className="truncate max-w-full">{row.courseTitle ?? "—"}</span>
+                    ) : (
+                      row.plan &&
+                      row.plan !== "None" && <PlanBadge plan={row.plan as SubscriptionPlan} />
+                    )}
+                    <span className={cn("px-2 py-0.5 rounded-full", STATUS_STYLES[row.status])}>
+                      {STATUS_LABELS[row.status] ?? row.status}
+                    </span>
+                    <span className="text-gray-500">{row.method}</span>
+                    {row.invoice?.number && <span className="text-gray-500">Fact. {row.invoice.number}</span>}
+                    {!isCourse && row.payer?.planEndDate && (
+                      <span className="text-gray-500">Vence {date(row.payer.planEndDate)}</span>
+                    )}
+                  </span>
+                </button>
+              </li>
+            ))}
+            {rows.length > mobileVisible && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setMobileVisible((n) => n + 20)}
+                  className="w-full h-10 rounded-full border border-blue-500 text-sm font-bold"
+                >
+                  Ver más ({rows.length - mobileVisible})
+                </button>
+              </li>
+            )}
+          </ul>
+
           <Table
+            className="hidden md:block"
             rowKey="id"
             dataSource={rows}
             columns={columns}

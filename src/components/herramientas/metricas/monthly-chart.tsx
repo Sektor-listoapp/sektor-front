@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { MetricSeries } from "@/lib/sektor-api/queries";
 import { cn } from "@/utils/class-name";
 import { formatMetric, longPeriod, periodContext, shortPeriod } from "./format";
@@ -10,6 +10,14 @@ const MonthlyChart = ({ series }: { series: MetricSeries[] }) => {
   const [selectedKey, setSelectedKey] = useState(series[0]?.key);
   const [hovered, setHovered] = useState<number | null>(null);
   const [showTable, setShowTable] = useState(false);
+  const [isNarrow, setIsNarrow] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsNarrow(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   const current = series.find((s) => s.key === selectedKey) ?? series[0];
   if (!current || current.points.length === 0) return null;
@@ -116,14 +124,15 @@ const MonthlyChart = ({ series }: { series: MetricSeries[] }) => {
           </div>
           <div className="flex gap-px mt-1.5">
             {current.points.map((p, i) => {
-              // Many daily bars: label only every few days.
-              const step = Math.ceil(current.points.length / 31);
+              // Many bars: label only every few (fewer on phones).
+              const step = Math.ceil(current.points.length / (isNarrow ? 8 : 31));
               const context = periodContext(p.period, i === 0);
               const show = i % step === 0 || context !== null;
               return (
-                <div key={p.period} className="flex-1 min-w-0 text-center text-[10px] leading-tight text-gray-500">
-                  {show && <span className="block truncate">{shortPeriod(p.period)}</span>}
-                  {context && <span className="block text-gray-400 truncate">{context}</span>}
+                // Labels may spill over the (unlabelled) neighbouring slots.
+                <div key={p.period} className="flex-1 min-w-0 flex flex-col items-center text-[10px] leading-tight text-gray-500">
+                  {show && <span className="whitespace-nowrap">{shortPeriod(p.period)}</span>}
+                  {context && show && <span className="whitespace-nowrap text-gray-400">{context}</span>}
                 </div>
               );
             })}
