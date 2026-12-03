@@ -21,6 +21,7 @@ import weekOfYear from "dayjs/plugin/weekOfYear";
 import weekYear from "dayjs/plugin/weekYear";
 import { IStaticMethods } from "preline/preline";
 import GoogleAnalytics from "@/components/shared/google-analytics";
+import AnalyticsUserType from "@/components/shared/google-analytics/user-type";
 
 dayjs.locale("es");
 dayjs.extend(customParseFormat);
@@ -41,6 +42,7 @@ export default function App({ Component, pageProps, router }: AppProps) {
   return (
     <ApolloProvider client={sektorApiClient}>
       <GoogleAnalytics />
+      <AnalyticsUserType />
       <ConfigProvider
         locale={es}
         theme={{

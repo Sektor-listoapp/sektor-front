@@ -18,6 +18,7 @@ import Switch from "@/components/ui/switch";
 import { ADMIN_USER_TYPE_SELECT_OPTIONS } from "@/constants/forms";
 import dayjs from "dayjs";
 import Link from "next/link";
+import { PlanBadge } from "../subscription/plans";
 import { AdminCompanyListItem, DeleteCompanyTarget } from "../types";
 
 const { Panel } = Collapse;
@@ -33,6 +34,7 @@ interface CompaniesAccordionProps {
   >;
   onConvertToBroker?: (item: AdminCompanyListItem) => void;
   onEditAcademy?: (item: AdminCompanyListItem) => void;
+  onOpenSubscription?: (item: AdminCompanyListItem) => void;
 }
 
 const { Premium, Standard } = OrganizationPlans;
@@ -46,6 +48,7 @@ const CompaniesAccordion = ({
   setOpenDeleteModal,
   onConvertToBroker,
   onEditAcademy,
+  onOpenSubscription,
 }: CompaniesAccordionProps) => {
   return (
     <Collapse
@@ -149,6 +152,18 @@ const CompaniesAccordion = ({
                         <span className="text-xs">Premiun</span>
                         <Switch checked={isPremium} />
                       </button>
+
+                      {onOpenSubscription && (
+                        <button
+                          className="w-fit flex flex-col items-center justify-center gap-3"
+                          onClick={() => onOpenSubscription(item)}
+                          disabled={disabled}
+                          aria-label={`Suscripción y pagos de ${name}`}
+                        >
+                          <span className="text-xs">Plan</span>
+                          <PlanBadge plan={item.subscriptionPlan} />
+                        </button>
+                      )}
                     </>
                   )}
 

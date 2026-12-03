@@ -18,6 +18,7 @@ import {
   BrokerageSocietyTeamMemberType,
   BrokerageSocietyType,
   OrganizationPlans,
+  SubscriptionPlan,
   Query,
 } from "@/lib/sektor-api/__generated__/types";
 import BasicOrganizationOffices from "../basic-organization-offices";
@@ -55,9 +56,13 @@ const BrokerageSocietyDetails = () => {
     insuranceCompanies = [],
     license = "",
     plan,
+    subscriptionPlan,
   } = brokerageSocietyData || {};
 
   const isPremium = plan === OrganizationPlans.Premium;
+  // Bronze profiles show contact data but do not take quote requests.
+  const acceptsQuotes =
+    isPremium && subscriptionPlan !== SubscriptionPlan.Bronze;
   const yearsOfExperience = getFormattedYearsOfExperience(foundationYear || 0);
 
   const tabComponents = {
@@ -151,7 +156,7 @@ const BrokerageSocietyDetails = () => {
         />
       </div>
 
-      {isPremium && (
+      {acceptsQuotes && (
         <footer className="w-full flex justify-center items-center col-span-6 my-8">
           <Button
             variant="solid-blue"

@@ -74,8 +74,11 @@ const Navbar = ({ className, variant = "dark", ...props }: NavbarProps) => {
 
   const toolsMenuItems = isAdmin
     ? [
+      { label: "Empresa", href: ROUTES.COMPANIES },
       { label: "Módulos", href: ROUTES.MODULES },
       { label: "Noticias", href: ROUTES.ADMIN_NEWS },
+      { label: "Pagos", href: ROUTES.ADMIN_PAYMENTS },
+      { label: "Métricas", href: ROUTES.ADMIN_METRICS },
     ]
     : [
       { label: "Noticias", href: ROUTES.ADMIN_NEWS },
@@ -207,17 +210,6 @@ const Navbar = ({ className, variant = "dark", ...props }: NavbarProps) => {
               ))}
             </div>
           </div>
-          {isAdmin && (
-            <Link
-              className={cn(
-                " hover:text-blue-400 border-b border-b-gray-300 pb-2 focus:outline-none text-blue-500 text-lg",
-                { "font-bold": pathname === ROUTES.COMPANIES }
-              )}
-              href={ROUTES.COMPANIES}
-            >
-              Empresa
-            </Link>
-          )}
           {(isAdmin || isNews) && (
             <div className="border-b border-b-gray-300 pb-2">
               <button
@@ -502,17 +494,6 @@ const Navbar = ({ className, variant = "dark", ...props }: NavbarProps) => {
                 ))}
               </div>
             </div>
-            {isAdmin && (
-              <Link
-                className={cn(
-                  " hover:text-blue-400 border-b border-b-gray-300 pb-2 focus:outline-none text-blue-500 text-lg",
-                  { "font-bold": pathname === ROUTES.COMPANIES }
-                )}
-                href={ROUTES.COMPANIES}
-              >
-                Empresa
-              </Link>
-            )}
             {(isAdmin || isNews) && (
               <div className="border-b border-b-gray-300 pb-2">
                 <button
@@ -672,24 +653,6 @@ const Navbar = ({ className, variant = "dark", ...props }: NavbarProps) => {
             </Link>
           )}
           <AppDownloadDropdown variant={variant} />
-          {isAdmin && (
-            <>
-              <Link
-                className={cn(
-                  "focus:outline-none",
-                  variant === "light"
-                    ? "hover:text-blue-400"
-                    : "hover:text-gray-200",
-                  {
-                    "font-bold": pathname === ROUTES.COMPANIES,
-                  }
-                )}
-                href={ROUTES.COMPANIES}
-              >
-                Empresa
-              </Link>
-            </>
-          )}
           {(isAdmin || isNews) && (
             <div className="relative" ref={toolsDropdownRef}>
               <button

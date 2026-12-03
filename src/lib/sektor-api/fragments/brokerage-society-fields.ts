@@ -28,6 +28,7 @@ export const BROKERAGE_SOCIETY_FIELDS_FRAGMENT = gql`
     lineOfBusiness
     coverageStates
     plan
+    subscriptionPlan
     modality
     license
     identification

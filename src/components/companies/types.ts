@@ -4,6 +4,7 @@ import {
   OrganizationType,
   OrganizationTypes,
   CustomerType,
+  SubscriptionPlan,
   SurveyTargetCandidateType,
   UserGroups,
 } from "@/lib/sektor-api/__generated__/types";
@@ -24,6 +25,8 @@ export type AdminCompanyListItem = {
   createdAt?: string | null;
   isActive?: boolean;
   plan?: OrganizationPlans;
+  /** Subscription plan in force (organizations only). */
+  subscriptionPlan?: SubscriptionPlan;
   coverageStates?: number[] | null;
 };
 
@@ -57,6 +60,7 @@ export const mapOrganizationToListItem = (
   createdAt: organization.createdAt,
   isActive: organization.isActive,
   plan: organization.plan,
+  subscriptionPlan: organization.subscriptionPlan,
   coverageStates: organization.coverageStates,
 });
 

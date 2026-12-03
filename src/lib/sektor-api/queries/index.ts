@@ -23,3 +23,6 @@ export * from "./herramientas/modules";
 export * from "./news";
 export * from "./advertisements";
 export * from "./academy";
+export * from "./metrics";
+export * from "./subscriptions";
+export * from "./admin-payments";

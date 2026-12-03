@@ -8,6 +8,7 @@ import { GENERIC_TOAST_ERROR_MESSAGE } from "@/constants/validations";
 import {
   InsuranceBrokerType,
   OrganizationPlans,
+  SubscriptionPlan,
   Query,
 } from "@/lib/sektor-api/__generated__/types";
 import { Tabs, TabsProps } from "antd";
@@ -56,9 +57,13 @@ const InsuranceBrokerDetails = () => {
     lineOfBusiness = [],
     insuranceCompanies = [],
     plan,
+    subscriptionPlan,
   } = insuranceBrokerData || {};
 
   const isPremium = plan === OrganizationPlans.Premium;
+  // Bronze profiles show contact data but do not take quote requests.
+  const acceptsQuotes =
+    isPremium && subscriptionPlan !== SubscriptionPlan.Bronze;
   const stateName = address?.state?.name || "";
   const heading = `${name}${stateName ? `, ${stateName}` : ""}`;
   const yearsOfExperience = getFormattedYearsOfExperience(foundationYear || 0);
@@ -158,7 +163,7 @@ const InsuranceBrokerDetails = () => {
         />
       </div>
 
-      {isPremium && (
+      {acceptsQuotes && (
         <footer className="w-full flex justify-center items-center col-span-6 my-8">
           <Button
             variant="solid-blue"

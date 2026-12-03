@@ -26,6 +26,7 @@ export const SUPPLIER_FIELDS_FRAGMENT = gql`
     modality
     serviceType
     plan
+    subscriptionPlan
     motto
     identification
     license

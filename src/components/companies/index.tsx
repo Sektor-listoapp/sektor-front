@@ -29,6 +29,7 @@ import {
 } from "@/lib/sektor-api/mutations";
 import { toast } from "react-toastify";
 import CompaniesAccordion from "./accordion";
+import SubscriptionModal from "./subscription/subscription-modal";
 import CompaniesHeader from "./header";
 import NoCompanies from "./no-companies";
 import FullScreenLoaderLogo from "@/components/ui/full-screen-loader-logo";
@@ -96,6 +97,12 @@ const CompanyList = () => {
     useState<ChangeUserTypeTarget | null>(null);
   const { changeUserType, isChangingUserType } = useChangeUserType();
   // undefined = closed; otherwise the academy profile being edited.
+  const [subscriptionTarget, setSubscriptionTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  // Plan filter: the whole list is already loaded, so it filters here.
+  const [planFilter, setPlanFilter] = useState("");
   const [editingAcademy, setEditingAcademy] = useState<
     AcademyInstructor | undefined
   >(undefined);
@@ -138,6 +145,16 @@ const CompanyList = () => {
     isChangingPlan ||
     isChangingUserType ||
     isLoadingCountryData;
+
+  const visibleCompanies =
+    planFilter && view === "organizations"
+      ? companies.filter(
+          (item) =>
+            !item.isCustomer &&
+            !item.isAcademy &&
+            (item.subscriptionPlan ?? "Free") === planFilter
+        )
+      : companies;
 
   const enrichCustomerCandidates = async (
     candidates: SurveyTargetCandidateType[]
@@ -438,6 +455,9 @@ const CompanyList = () => {
           view={view}
           handleGetCompanies={handleGetCompanies}
           searchFilters={searchFilters}
+          total={isLoadingCompanies ? undefined : visibleCompanies.length}
+          planFilter={planFilter}
+          onPlanFilterChange={setPlanFilter}
           disabled={
             isLoadingCompanies ||
             isChangingVisibility ||
@@ -458,12 +478,15 @@ const CompanyList = () => {
           </div>
         )}
 
-        {!companies?.length && !isLoadingCompanies ? (
+        {!visibleCompanies.length && !isLoadingCompanies ? (
           <NoCompanies />
         ) : (
           <>
             <CompaniesTable
-              data={companies}
+              data={visibleCompanies}
+              onOpenSubscription={(item) =>
+                setSubscriptionTarget({ id: item.id, name: item.name })
+              }
               onConvertToBroker={handleConvertCustomer}
               onEditAcademy={(item) => setEditingAcademy(item.instructor)}
               disabled={disableActions}
@@ -473,7 +496,10 @@ const CompanyList = () => {
               setOpenDeleteModal={setOpenDeleteModal}
             />
             <CompaniesAccordion
-              data={companies}
+              data={visibleCompanies}
+              onOpenSubscription={(item) =>
+                setSubscriptionTarget({ id: item.id, name: item.name })
+              }
               onConvertToBroker={handleConvertCustomer}
               onEditAcademy={(item) => setEditingAcademy(item.instructor)}
               disabled={disableActions}
@@ -485,6 +511,11 @@ const CompanyList = () => {
           </>
         )}
       </section>
+      <SubscriptionModal
+        organization={subscriptionTarget}
+        onClose={() => setSubscriptionTarget(null)}
+        onChanged={() => handleGetCompanies()}
+      />
       <InstructorFormModal
         open={editingAcademy !== undefined}
         instructor={editingAcademy}

@@ -14,6 +14,7 @@ import { getFormattedYearsOfExperience } from "@/utils/formatters";
 import {
   ExclusiveAgentType,
   OrganizationPlans,
+  SubscriptionPlan,
   Query,
 } from "@/lib/sektor-api/__generated__/types";
 import { PUBLIC_EXCLUSIVE_AGENT_BY_ID_QUERY } from "@/lib/sektor-api/queries";
@@ -54,9 +55,13 @@ const ExclusiveAgentDetails = () => {
     insuranceCompanies = [],
     allies = [],
     plan,
+    subscriptionPlan,
   } = exclusiveAgentData || {};
 
   const isPremium = plan === OrganizationPlans.Premium;
+  // Bronze profiles show contact data but do not take quote requests.
+  const acceptsQuotes =
+    isPremium && subscriptionPlan !== SubscriptionPlan.Bronze;
   const stateName = address?.state?.name || "";
   const heading = `${name}${stateName ? `, ${stateName}` : ""}`;
   const yearsOfExperience = getFormattedYearsOfExperience(foundationYear || 0);
@@ -160,7 +165,7 @@ const ExclusiveAgentDetails = () => {
         />
       </div>
 
-      {isPremium && (
+      {acceptsQuotes && (
         <footer className="w-full flex justify-center items-center col-span-6 my-8">
           <Button
             variant="solid-blue"

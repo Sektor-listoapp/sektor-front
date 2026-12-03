@@ -21,6 +21,7 @@ export const EXCLUSIVE_AGENT_FIELDS_FRAGMENT = gql`
     license
     birthDate
     plan
+    subscriptionPlan
     sex
     foundationYear
     identification

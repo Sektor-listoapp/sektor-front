@@ -62,6 +62,7 @@ export const ORGANIZATION_FIELDS_FRAGMENT = gql`
     type
     isActive
     plan
+    subscriptionPlan
     lineOfBusiness
     coverageStates
     modality

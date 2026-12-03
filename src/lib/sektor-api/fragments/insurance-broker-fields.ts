@@ -20,6 +20,7 @@ export const INSURANCE_BROKER_FIELDS_FRAGMENT = gql`
     modality
     license
     plan
+    subscriptionPlan
     birthDate
     sex
     identification

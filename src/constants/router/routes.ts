@@ -11,6 +11,8 @@ export const ROUTES = {
   ORGANIZATIONS: "/organizations",
   MODULES: "/herramientas/modulos",
   ADMIN_NEWS: "/herramientas/noticias",
+  ADMIN_METRICS: "/herramientas/metricas",
+  ADMIN_PAYMENTS: "/herramientas/pagos",
   NOTICIAS: "/noticias",
   ACADEMY: "/academia",
   ACADEMY_MY_COURSES: "/academia/mis-cursos",

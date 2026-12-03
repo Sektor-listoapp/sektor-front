@@ -21,6 +21,7 @@ export const INSURANCE_COMPANY_FIELDS_FRAGMENT = gql`
     modality
     license
     plan
+    subscriptionPlan
     isActive
     coverageStates
     motto

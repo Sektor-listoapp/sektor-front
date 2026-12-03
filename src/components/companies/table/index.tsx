@@ -2,8 +2,10 @@ import React from "react";
 import {
   OrganizationPlans,
   StateType,
+  SubscriptionPlan,
 } from "@/lib/sektor-api/__generated__/types";
 import {
+  faGear,
   faPen,
   faTrashCan,
   faUserTie,
@@ -18,6 +20,7 @@ import { ColumnProps } from "antd/es/table";
 import dayjs from "dayjs";
 import Link from "next/link";
 import { AdminCompanyListItem, DeleteCompanyTarget } from "../types";
+import { PlanBadge } from "../subscription/plans";
 
 interface CompaniesTableProps {
   data: AdminCompanyListItem[];
@@ -30,6 +33,7 @@ interface CompaniesTableProps {
   >;
   onConvertToBroker?: (item: AdminCompanyListItem) => void;
   onEditAcademy?: (item: AdminCompanyListItem) => void;
+  onOpenSubscription?: (item: AdminCompanyListItem) => void;
 }
 
 const { Premium, Standard } = OrganizationPlans;
@@ -43,6 +47,7 @@ const CompaniesTable = ({
   setOpenDeleteModal,
   onConvertToBroker,
   onEditAcademy,
+  onOpenSubscription,
 }: CompaniesTableProps) => {
   const columns: ColumnProps<AdminCompanyListItem>[] = [
     {
@@ -198,6 +203,35 @@ const CompaniesTable = ({
       },
     },
     {
+      title: "Plan",
+      dataIndex: "subscriptionPlan",
+      key: "subscriptionPlan",
+      width: 130,
+      align: "center",
+      render: (plan: SubscriptionPlan | undefined, record: AdminCompanyListItem) => {
+        if (record.isCustomer || record.isAcademy) {
+          return <span>—</span>;
+        }
+        return (
+          <div className="flex items-center justify-center gap-2">
+            <PlanBadge plan={plan} />
+            {onOpenSubscription && (
+              <button
+                type="button"
+                onClick={() => onOpenSubscription(record)}
+                disabled={disabled}
+                title="Suscripción y pagos"
+                aria-label={`Suscripción y pagos de ${record.name}`}
+                className="text-blue-500 hover:text-blue-400"
+              >
+                <FontAwesomeIcon icon={faGear} />
+              </button>
+            )}
+          </div>
+        );
+      },
+    },
+    {
       title: "",
       key: "action",
       width: 90,
@@ -246,7 +280,7 @@ const CompaniesTable = ({
       dataSource={data}
       className={cn("hidden xl:block w-full !text-blue-500", styles.table)}
       columns={columns}
-      scroll={{ x: 1190 }}
+      scroll={{ x: 1320 }}
       pagination={{
         defaultPageSize: 6,
         pageSizeOptions: [6, 10, 20, 50, 100],

@@ -6,11 +6,13 @@ import TextInput from "@/components/ui/text-input";
 import {
   ACADEMY_TYPE_SELECT_OPTION,
   ORGANIZATION_TYPE_SELECT_OPTIONS,
+  OTHER_TYPE_SELECT_OPTION,
 } from "@/constants/forms";
 import type { CompaniesView } from "..";
 import { faEnvelope, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { pickBy } from "lodash";
 import ImportCompaniesModal from "../import-modal";
+import { PLAN_FILTER_OPTIONS } from "../subscription/plans";
 import { useLazyQuery } from "@apollo/client";
 import { GET_ORGANIZATION_TEMPLATE_DOWNLOAD_QUERY } from "@/lib/sektor-api/queries";
 import { toast } from "react-toastify";
@@ -26,6 +28,11 @@ interface CompaniesHeaderProps {
   handleGetCompanies: (variables?: { filter?: CompaniesSearchFilter }) => void;
   searchFilters?: CompaniesSearchFilter;
   disabled?: boolean;
+  /** Rows matching the current filters; hidden while loading. */
+  total?: number;
+  /** Subscription plan filter (organizations only), applied by the list. */
+  planFilter?: string;
+  onPlanFilterChange?: (plan: string) => void;
 }
 
 const CompaniesHeader = ({
@@ -33,6 +40,9 @@ const CompaniesHeader = ({
   handleGetCompanies,
   searchFilters = {},
   disabled = false,
+  total,
+  planFilter = "",
+  onPlanFilterChange,
 }: CompaniesHeaderProps) => {
   const [openImportModal, setOpenImportModal] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -175,6 +185,7 @@ const CompaniesHeader = ({
               { label: "Buscar por", value: "", disabled: true, hidden: true },
               { label: "Todos", value: "" },
               ...ORGANIZATION_TYPE_SELECT_OPTIONS,
+              OTHER_TYPE_SELECT_OPTION,
               ACADEMY_TYPE_SELECT_OPTION,
             ]}
             value={input.type}
@@ -182,10 +193,24 @@ const CompaniesHeader = ({
             onChange={(e) => setInput({ ...input, type: e.target.value })}
           />
         )}
+        {view === "organizations" && onPlanFilterChange && (
+          <Select
+            options={PLAN_FILTER_OPTIONS}
+            value={planFilter}
+            disabled={disabled}
+            onChange={(e) => onPlanFilterChange(e.target.value)}
+          />
+        )}
         <button type="submit" className="sr-only">
           Buscar
         </button>
       </form>
+
+      {total !== undefined && (
+        <p className="w-full text-right text-lg font-bold" aria-live="polite">
+          Total: {total.toLocaleString("es-VE")}
+        </p>
+      )}
 
       <ImportCompaniesModal
         open={openImportModal}

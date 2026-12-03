@@ -32,6 +32,19 @@ const HerramientasHeader = () => {
           >
             Inicio
           </Link>
+          {isAdmin && (
+            <Link
+              href={ROUTES.COMPANIES}
+              className={cn(
+                "text-blue-500 hover:text-blue-400 transition-colors focus:outline-none",
+                {
+                  "underline underline-offset-4": pathname === ROUTES.COMPANIES,
+                }
+              )}
+            >
+              Empresa
+            </Link>
+          )}
           <Link
             href={ROUTES.ADMIN_NEWS}
             className={cn(
@@ -54,6 +67,34 @@ const HerramientasHeader = () => {
               )}
             >
               Modulos
+            </Link>
+          )}
+          {isAdmin && (
+            <Link
+              href={ROUTES.ADMIN_PAYMENTS}
+              className={cn(
+                "text-blue-500 hover:text-blue-400 transition-colors focus:outline-none",
+                {
+                  "underline underline-offset-4":
+                    pathname === ROUTES.ADMIN_PAYMENTS,
+                }
+              )}
+            >
+              Pagos
+            </Link>
+          )}
+          {isAdmin && (
+            <Link
+              href={ROUTES.ADMIN_METRICS}
+              className={cn(
+                "text-blue-500 hover:text-blue-400 transition-colors focus:outline-none",
+                {
+                  "underline underline-offset-4":
+                    pathname === ROUTES.ADMIN_METRICS,
+                }
+              )}
+            >
+              Métricas
             </Link>
           )}
         </nav>

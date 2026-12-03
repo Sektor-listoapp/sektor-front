@@ -12,9 +12,7 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
-  /** A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format. */
   DateTime: { input: any; output: any; }
-  /** GraphQL upload scalar backed by graphql-upload, resolves multipart file streams. */
   File: { input: any; output: any; }
 };
 
@@ -381,6 +379,16 @@ export type AcademyVideoProgress = {
   watchedSeconds: Scalars['Int']['output'];
 };
 
+export type AdEventInputType = {
+  adId: Scalars['String']['input'];
+  eventType: AdEventType;
+};
+
+export enum AdEventType {
+  Click = 'Click',
+  Impression = 'Impression'
+}
+
 export type AddressInputType = {
   cityId: Scalars['Int']['input'];
   countryId: Scalars['Int']['input'];
@@ -398,6 +406,94 @@ export type AddressType = {
   street: Scalars['String']['output'];
 };
 
+export type AdminChangeUserTypeInputType = {
+  type: OrganizationTypes;
+  userId: Scalars['String']['input'];
+};
+
+export type AdminDetailField = {
+  __typename?: 'AdminDetailField';
+  label: Scalars['String']['output'];
+  value: Scalars['String']['output'];
+};
+
+export type AdminInvoice = {
+  __typename?: 'AdminInvoice';
+  failure?: Maybe<Scalars['String']['output']>;
+  issuedAt?: Maybe<Scalars['DateTime']['output']>;
+  /** Serie-número, p. ej. A-00000123 */
+  number?: Maybe<Scalars['String']['output']>;
+  /** Pending | Issued | Failed */
+  status: Scalars['String']['output'];
+  /** HKA page to view/download the PDF */
+  url?: Maybe<Scalars['String']['output']>;
+};
+
+export type AdminMetrics = {
+  __typename?: 'AdminMetrics';
+  android: ChannelMetrics;
+  /** YYYY-MM-DD, null = since the start */
+  from?: Maybe<Scalars['String']['output']>;
+  generatedAt: Scalars['DateTime']['output'];
+  /** day | month: bucket size of the series */
+  granularity: Scalars['String']['output'];
+  ios: ChannelMetrics;
+  platform: ChannelMetrics;
+  /** YYYY-MM-DD (never after today) */
+  to: Scalars['String']['output'];
+  web: ChannelMetrics;
+};
+
+export type AdminPayment = {
+  __typename?: 'AdminPayment';
+  amountUsd?: Maybe<Scalars['Float']['output']>;
+  amountVes?: Maybe<Scalars['Float']['output']>;
+  createdAt: Scalars['DateTime']['output'];
+  details: Array<AdminDetailField>;
+  exchangeRate?: Maybe<Scalars['Float']['output']>;
+  id: Scalars['String']['output'];
+  invoice?: Maybe<AdminInvoice>;
+  /** Payment method, in Spanish */
+  method: Scalars['String']['output'];
+  paidAt?: Maybe<Scalars['DateTime']['output']>;
+  period?: Maybe<Scalars['String']['output']>;
+  plan?: Maybe<Scalars['String']['output']>;
+  provider: Scalars['String']['output'];
+  purpose?: Maybe<Scalars['String']['output']>;
+  reference?: Maybe<Scalars['String']['output']>;
+  status: Scalars['String']['output'];
+};
+
+export type AdminSetSubscriptionInput = {
+  /** Required for paid plans (Bronze, Gold, Diamond). */
+  endDate?: InputMaybe<Scalars['DateTime']['input']>;
+  organizationId: Scalars['String']['input'];
+  period?: InputMaybe<SubscriptionPeriod>;
+  plan: SubscriptionPlan;
+};
+
+export type AdminSubscriptionDetail = {
+  __typename?: 'AdminSubscriptionDetail';
+  autoRenew: Scalars['Boolean']['output'];
+  details: Array<AdminDetailField>;
+  /** Expiry date of the plan */
+  endDate?: Maybe<Scalars['DateTime']['output']>;
+  gracePeriodEndDate?: Maybe<Scalars['DateTime']['output']>;
+  isGracePeriod: Scalars['Boolean']['output'];
+  isPaid: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  nextBillingDate?: Maybe<Scalars['DateTime']['output']>;
+  organizationId: Scalars['String']['output'];
+  payments: Array<AdminPayment>;
+  period?: Maybe<Scalars['String']['output']>;
+  /** Plan in force today */
+  plan: SubscriptionPlan;
+  preferredPaymentMethod?: Maybe<Scalars['String']['output']>;
+  startDate?: Maybe<Scalars['DateTime']['output']>;
+  /** Stored plan, even if expired */
+  storedPlan: SubscriptionPlan;
+};
+
 export type AdminType = {
   __typename?: 'AdminType';
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
@@ -411,31 +507,53 @@ export type AdminType = {
   verifiedAt?: Maybe<Scalars['DateTime']['output']>;
 };
 
-export type AdminChangeUserTypeInputType = {
-  type: OrganizationTypes;
-  userId: Scalars['String']['input'];
-};
-
 export type AdminUpdateEmailInputType = {
   newEmail: Scalars['String']['input'];
   skipVerification?: InputMaybe<Scalars['Boolean']['input']>;
   userId: Scalars['ID']['input'];
 };
 
+/** url opens an external link; deeplink opens an app route. */
+export enum AdvertisementActionType {
+  Deeplink = 'Deeplink',
+  Url = 'Url'
+}
+
 export type AdvertisementInputType = {
+  actionType?: InputMaybe<AdvertisementActionType>;
+  actionValue?: InputMaybe<Scalars['String']['input']>;
   active?: InputMaybe<Scalars['Boolean']['input']>;
+  endDate?: InputMaybe<Scalars['DateTime']['input']>;
+  featured?: InputMaybe<Scalars['Boolean']['input']>;
+  priority?: InputMaybe<Scalars['Int']['input']>;
   sponsorName: Scalars['String']['input'];
+  startDate?: InputMaybe<Scalars['DateTime']['input']>;
   title: Scalars['String']['input'];
-  url: Scalars['String']['input'];
+  url?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type AdvertisementStatsType = {
+  __typename?: 'AdvertisementStatsType';
+  adId: Scalars['String']['output'];
+  clicks: Scalars['Int']['output'];
+  impressions: Scalars['Int']['output'];
+  /** Distinct signed-in users. */
+  uniqueUsers: Scalars['Int']['output'];
 };
 
 export type AdvertisementType = {
   __typename?: 'AdvertisementType';
+  actionType: AdvertisementActionType;
+  actionValue: Scalars['String']['output'];
   active: Scalars['Boolean']['output'];
   createdAt?: Maybe<Scalars['DateTime']['output']>;
+  endDate?: Maybe<Scalars['DateTime']['output']>;
+  featured: Scalars['Boolean']['output'];
   id: Scalars['String']['output'];
   imageUrl?: Maybe<Scalars['String']['output']>;
+  priority: Scalars['Int']['output'];
   sponsorName: Scalars['String']['output'];
+  startDate?: Maybe<Scalars['DateTime']['output']>;
   title: Scalars['String']['output'];
   url: Scalars['String']['output'];
 };
@@ -520,6 +638,8 @@ export type BasePublicOrganizationType = {
   plan: OrganizationPlans;
   rating: Scalars['Float']['output'];
   socialMediaLinks: Array<SocialMediaLinkType>;
+  /** Subscription plan in force today (an expired paid plan counts as Free). Bronze profiles show contact data but do not take quote requests. */
+  subscriptionPlan: SubscriptionPlan;
   type: OrganizationTypes;
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -623,6 +743,8 @@ export type BrokerageSocietyType = BasePublicOrganizationType & {
   rating: Scalars['Float']['output'];
   recognitions: Array<RecognitionType>;
   socialMediaLinks: Array<SocialMediaLinkType>;
+  /** Subscription plan in force today (an expired paid plan counts as Free). Bronze profiles show contact data but do not take quote requests. */
+  subscriptionPlan: SubscriptionPlan;
   type: OrganizationTypes;
   updatedAt: Scalars['DateTime']['output'];
   workTeam: Array<BrokerageSocietyTeamMemberType>;
@@ -652,6 +774,18 @@ export type ChangeOrganizationPlanInputType = {
 export type ChangeOrganizationVisibilityInputType = {
   id: Scalars['String']['input'];
   isActive: Scalars['Boolean']['input'];
+};
+
+export type ChannelMetrics = {
+  __typename?: 'ChannelMetrics';
+  available: Scalars['Boolean']['output'];
+  breakdowns: Array<MetricBreakdown>;
+  channel: Scalars['String']['output'];
+  error?: Maybe<Scalars['String']['output']>;
+  kpis: Array<MetricKpi>;
+  notes: Array<Scalars['String']['output']>;
+  series: Array<MetricSeries>;
+  updatedAt: Scalars['DateTime']['output'];
 };
 
 export type CityType = {
@@ -723,8 +857,6 @@ export type CreateAcademyCourseInput = {
   imageUrl?: InputMaybe<Scalars['String']['input']>;
   /** Admin: instructor chosen from academyInstructors. Ignored for AcademyAdmin (always its own profile). */
   instructorId?: InputMaybe<Scalars['String']['input']>;
-  /** @deprecated Use instructorId; kept for older clients */
-  instructorName?: InputMaybe<Scalars['String']['input']>;
   level?: InputMaybe<AcademyCourseLevel>;
   location?: InputMaybe<Scalars['String']['input']>;
   maxCapacity?: InputMaybe<Scalars['Int']['input']>;
@@ -906,6 +1038,8 @@ export type ExclusiveAgentType = BasePublicOrganizationType & {
   sex: Sexes;
   socialMediaLinks: Array<SocialMediaLinkType>;
   studies: Array<StudyType>;
+  /** Subscription plan in force today (an expired paid plan counts as Free). Bronze profiles show contact data but do not take quote requests. */
+  subscriptionPlan: SubscriptionPlan;
   type: OrganizationTypes;
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -1092,6 +1226,8 @@ export type InsuranceBrokerType = BasePublicOrganizationType & {
   sex: Sexes;
   socialMediaLinks: Array<SocialMediaLinkType>;
   studies: Array<StudyType>;
+  /** Subscription plan in force today (an expired paid plan counts as Free). Bronze profiles show contact data but do not take quote requests. */
+  subscriptionPlan: SubscriptionPlan;
   type: OrganizationTypes;
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -1168,6 +1304,8 @@ export type InsuranceCompanyType = BasePublicOrganizationType & {
   plan: OrganizationPlans;
   rating: Scalars['Float']['output'];
   socialMediaLinks: Array<SocialMediaLinkType>;
+  /** Subscription plan in force today (an expired paid plan counts as Free). Bronze profiles show contact data but do not take quote requests. */
+  subscriptionPlan: SubscriptionPlan;
   subtype: InsuranceCompanySubtype;
   suppliers: Array<SupplierType>;
   type: OrganizationTypes;
@@ -1184,6 +1322,43 @@ export type LoginResponseType = {
   refreshToken: Scalars['String']['output'];
   token: Scalars['String']['output'];
   user: UserType;
+};
+
+export type MetricBreakdown = {
+  __typename?: 'MetricBreakdown';
+  items: Array<MetricBreakdownItem>;
+  key: Scalars['String']['output'];
+  label: Scalars['String']['output'];
+};
+
+export type MetricBreakdownItem = {
+  __typename?: 'MetricBreakdownItem';
+  label: Scalars['String']['output'];
+  value: Scalars['Float']['output'];
+};
+
+export type MetricKpi = {
+  __typename?: 'MetricKpi';
+  /** number | percent (0-1) | duration (seconds) | currency (USD) */
+  format: Scalars['String']['output'];
+  hint?: Maybe<Scalars['String']['output']>;
+  key: Scalars['String']['output'];
+  label: Scalars['String']['output'];
+  value: Scalars['Float']['output'];
+};
+
+export type MetricPoint = {
+  __typename?: 'MetricPoint';
+  /** YYYY-MM */
+  period: Scalars['String']['output'];
+  value: Scalars['Float']['output'];
+};
+
+export type MetricSeries = {
+  __typename?: 'MetricSeries';
+  key: Scalars['String']['output'];
+  label: Scalars['String']['output'];
+  points: Array<MetricPoint>;
 };
 
 export type ModuleFileType = {
@@ -1227,6 +1402,8 @@ export type Mutation = {
   __typename?: 'Mutation';
   adminChangeUserType: OrganizationType;
   adminDeleteUser: Scalars['Boolean']['output'];
+  /** Admin: move an organization to a plan. Paid plans need endDate; when it passes the plan drops to Free. */
+  adminSetSubscription: AdminSubscriptionDetail;
   adminUpdateUserEmail: UpdateEmailResponseType;
   batchUpdateExclusiveAgentClientLogos: ExclusiveAgentType;
   batchUpdateExclusiveAgentClientLogosWithFiles: ExclusiveAgentType;
@@ -1307,6 +1484,8 @@ export type Mutation = {
   submitFeedback: FeedbackType;
   submitNews: NewsType;
   submitSurveyResponse: SurveyResponseType;
+  /** Returns how many events were stored. */
+  trackAdEvents: Scalars['Int']['output'];
   unregisterDevice: Scalars['Boolean']['output'];
   updateAcademyCourse: AcademyCourse;
   /** Admin: any profile; AcademyAdmin: only its own */
@@ -1350,6 +1529,11 @@ export type MutationAdminChangeUserTypeArgs = {
 
 export type MutationAdminDeleteUserArgs = {
   userId: Scalars['String']['input'];
+};
+
+
+export type MutationAdminSetSubscriptionArgs = {
+  input: AdminSetSubscriptionInput;
 };
 
 
@@ -1707,6 +1891,11 @@ export type MutationSubmitNewsArgs = {
 export type MutationSubmitSurveyResponseArgs = {
   input: SubmitSurveyResponseInputType;
   surveyId: Scalars['ID']['input'];
+};
+
+
+export type MutationTrackAdEventsArgs = {
+  events: Array<AdEventInputType>;
 };
 
 
@@ -2094,6 +2283,8 @@ export type OrganizationType = {
   modality: OrganizationModality;
   name: Scalars['String']['output'];
   plan: OrganizationPlans;
+  /** Subscription plan in force today (an expired paid plan counts as Free). Bronze profiles show contact data but do not take quote requests. */
+  subscriptionPlan: SubscriptionPlan;
   type: OrganizationTypes;
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -2304,6 +2495,8 @@ export type PublicOrganizationType = BasePublicOrganizationType & {
   plan: OrganizationPlans;
   rating: Scalars['Float']['output'];
   socialMediaLinks: Array<SocialMediaLinkType>;
+  /** Subscription plan in force today (an expired paid plan counts as Free). Bronze profiles show contact data but do not take quote requests. */
+  subscriptionPlan: SubscriptionPlan;
   type: OrganizationTypes;
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -2322,8 +2515,13 @@ export type Query = {
   academyStudent: AcademyStudentDetail;
   academyStudents: Array<AcademyStudentSummary>;
   activeAdvertisements: Array<AdvertisementType>;
+  /** Admin: downloads and usage for iOS (App Store), Android (Google Play), web (Google Analytics) and Sektor itself, for a date range. Store and Analytics data is cached for 6 h; refresh=true reloads. */
+  adminMetrics: AdminMetrics;
+  /** Admin: an organization's plan, expiry date and payments (method, references, payer data, fiscal invoice). */
+  adminSubscriptionDetail: AdminSubscriptionDetail;
   adminUserById?: Maybe<AdminType>;
   adminUsers: Array<AdminType>;
+  advertisementStats: Array<AdvertisementStatsType>;
   advertisements: Array<AdvertisementType>;
   allModules: Array<ModuleType>;
   /** Admin: Get all payments */
@@ -2442,8 +2640,26 @@ export type QueryAcademyStudentArgs = {
 };
 
 
+export type QueryAdminMetricsArgs = {
+  from?: InputMaybe<Scalars['String']['input']>;
+  refresh?: InputMaybe<Scalars['Boolean']['input']>;
+  to?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryAdminSubscriptionDetailArgs = {
+  organizationId: Scalars['String']['input'];
+};
+
+
 export type QueryAdminUserByIdArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type QueryAdvertisementStatsArgs = {
+  from?: InputMaybe<Scalars['DateTime']['input']>;
+  to?: InputMaybe<Scalars['DateTime']['input']>;
 };
 
 
@@ -2781,6 +2997,7 @@ export type RegisterAsBrokerageSocietyInputType = {
   license: Scalars['String']['input'];
   name: Scalars['String']['input'];
   password: Scalars['String']['input'];
+  phone?: InputMaybe<Scalars['String']['input']>;
   rif: Scalars['String']['input'];
 };
 
@@ -2790,6 +3007,7 @@ export type RegisterAsCustomerInputType = {
   fiscalAddress?: InputMaybe<FiscalAddressInputType>;
   name: Scalars['String']['input'];
   password: Scalars['String']['input'];
+  phone?: InputMaybe<Scalars['String']['input']>;
   sex: Sexes;
 };
 
@@ -2805,6 +3023,7 @@ export type RegisterAsExclusiveAgentInputType = {
   license: Scalars['String']['input'];
   name: Scalars['String']['input'];
   password: Scalars['String']['input'];
+  phone?: InputMaybe<Scalars['String']['input']>;
   sex: Sexes;
 };
 
@@ -2814,6 +3033,7 @@ export type RegisterAsInsuranceBrokerInputType = {
   license: Scalars['String']['input'];
   name: Scalars['String']['input'];
   password: Scalars['String']['input'];
+  phone?: InputMaybe<Scalars['String']['input']>;
   sex: Sexes;
 };
 
@@ -2830,6 +3050,7 @@ export type RegisterAsOtherInputType = {
   fiscalAddress?: InputMaybe<FiscalAddressInputType>;
   name: Scalars['String']['input'];
   password: Scalars['String']['input'];
+  phone?: InputMaybe<Scalars['String']['input']>;
   sex: Sexes;
 };
 
@@ -2839,6 +3060,7 @@ export type RegisterAsSupplierInputType = {
   name: Scalars['String']['input'];
   offices?: InputMaybe<Array<OrganizationOfficeInputType>>;
   password: Scalars['String']['input'];
+  phone?: InputMaybe<Scalars['String']['input']>;
   serviceType: ServiceSupplierTypes;
 };
 
@@ -3098,6 +3320,8 @@ export type SupplierType = BasePublicOrganizationType & {
   serviceType: ServiceSupplierTypes;
   services: Array<SupplierServiceType>;
   socialMediaLinks: Array<SocialMediaLinkType>;
+  /** Subscription plan in force today (an expired paid plan counts as Free). Bronze profiles show contact data but do not take quote requests. */
+  subscriptionPlan: SubscriptionPlan;
   type: OrganizationTypes;
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -3285,8 +3509,6 @@ export type UpdateAcademyCourseInput = {
   imageUrl?: InputMaybe<Scalars['String']['input']>;
   /** Admin: changes the instructor. Ignored for AcademyAdmin (always its own profile). */
   instructorId?: InputMaybe<Scalars['String']['input']>;
-  /** @deprecated Use instructorId; kept for older clients */
-  instructorName?: InputMaybe<Scalars['String']['input']>;
   level?: InputMaybe<AcademyCourseLevel>;
   location?: InputMaybe<Scalars['String']['input']>;
   maxCapacity?: InputMaybe<Scalars['Int']['input']>;
