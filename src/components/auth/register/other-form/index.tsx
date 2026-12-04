@@ -1,3 +1,6 @@
+import RegisterIdentificationField, {
+  useRegisterIdentification,
+} from "../identification-field";
 import React, { FormEvent, useState } from "react";
 import RegisterPhoneField from "../phone-field";
 import { DEFAULT_PHONE_CODE } from "@/constants/forms";
@@ -61,10 +64,13 @@ const OtherForm = ({ formRef, setIsSubmittingForm }: OtherFormProps) => {
     handleOtherFormInputChange({ input, event, setInput, setErrors });
   };
 
+  const identification = useRegisterIdentification();
+
   const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const isValidForm = validateOtherFormFields({ input, errors, setErrors });
-    if (!isValidForm) return;
+    const isValidIdentification = identification.validate();
+    if (!isValidForm || !isValidIdentification) return;
 
     const { name, email, password, sex, phone, phoneCode } = input;
 
@@ -72,6 +78,7 @@ const OtherForm = ({ formRef, setIsSubmittingForm }: OtherFormProps) => {
     registerAsOther({
       variables: {
         input: {
+          identification: identification.value,
           name: name.trim(),
           email,
           phone: `${phoneCode}${phone}`,
@@ -136,6 +143,7 @@ const OtherForm = ({ formRef, setIsSubmittingForm }: OtherFormProps) => {
           disabled={loading}
           onChange={handleInputChange}
         />
+        <RegisterIdentificationField {...identification.fieldProps} disabled={loading} />
         <PasswordInput
           name="password"
           placeholder="Contraseña"

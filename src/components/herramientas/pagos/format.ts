@@ -62,7 +62,7 @@ export const isToValidate = (status: string) =>
 // (reconcileFiscalInvoices) once the organization's data is fixed.
 const INVOICE_FAILURES: Record<string, string> = {
   MISSING_BUYER_ID:
-    "Falta el nombre o la identificación fiscal (cédula o RIF) del comprador. Complétala en el perfil de la organización (Mi cuenta) y pulsa «Reintentar factura» en el detalle del pago, o espera al reintento automático diario.",
+    "Falta el nombre o la identificación fiscal (cédula o RIF) del comprador. Complétala en el perfil de la organización (Mi cuenta), o pulsa «Reintentar factura» en el detalle del pago para cargarla tú.",
   MISSING_FISCAL_ADDRESS:
     "Falta la dirección fiscal de la organización. Complétala en su perfil y pulsa «Reintentar factura» en el detalle del pago, o espera al reintento automático diario.",
   HKA_VALIDATION:

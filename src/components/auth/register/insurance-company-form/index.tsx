@@ -1,3 +1,6 @@
+import RegisterIdentificationField, {
+  useRegisterIdentification,
+} from "../identification-field";
 import { REGISTER_AS_INSURANCE_COMPANY } from "@/lib/sektor-api/mutations";
 import { useRegistrationStore } from "@/store/registration";
 import { useMutation } from "@apollo/client";
@@ -75,10 +78,13 @@ const InsuranceCompanyForm = ({
     });
   };
 
+  const identification = useRegisterIdentification();
+
   const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const isValidForm = validateFormFields({ input, errors, setErrors });
-    if (!isValidForm) return;
+    const isValidIdentification = identification.validate();
+    if (!isValidForm || !isValidIdentification) return;
 
     const { contactName, email, companyName, instagramUrl, phone, phoneCode } =
       input;
@@ -88,6 +94,7 @@ const InsuranceCompanyForm = ({
     registerAsInsuranceCompany({
       variables: {
         input: {
+          identification: identification.value,
           companyName,
           contactName,
           email,
@@ -184,6 +191,7 @@ const InsuranceCompanyForm = ({
             value: input.phone,
           }}
         />
+        <RegisterIdentificationField {...identification.fieldProps} disabled={loading} />
         <TextInput
           name="instagramUrl"
           icon={faInstagram}

@@ -1,3 +1,6 @@
+import RegisterIdentificationField, {
+  useRegisterIdentification,
+} from "../identification-field";
 import React, { FormEvent, useState } from "react";
 import RegisterPhoneField from "../phone-field";
 import { DEFAULT_PHONE_CODE } from "@/constants/forms";
@@ -60,16 +63,20 @@ const SupplierForm = ({ formRef, setIsSubmittingForm }: SupplierFormProps) => {
     handleSupplierFormInputChange({ input, event, setInput, setErrors });
   };
 
+  const identification = useRegisterIdentification();
+
   const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const isValidForm = validateFormFields({ input, errors, setErrors });
-    if (!isValidForm) return;
+    const isValidIdentification = identification.validate();
+    if (!isValidForm || !isValidIdentification) return;
 
     setIsSubmittingForm(true);
     const { name, email, password, serviceType, phone, phoneCode } = input;
     registerAsSupplier({
       variables: {
         input: {
+          identification: identification.value,
           name,
           email,
           phone: `${phoneCode}${phone}`,
@@ -130,6 +137,7 @@ const SupplierForm = ({ formRef, setIsSubmittingForm }: SupplierFormProps) => {
           disabled={loading}
           onChange={handleInputChange}
         />
+        <RegisterIdentificationField {...identification.fieldProps} disabled={loading} />
         <PasswordInput
           name="password"
           placeholder="Contraseña"

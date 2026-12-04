@@ -1,4 +1,7 @@
 import React, { FormEvent, useState } from "react";
+import RegisterIdentificationField, {
+  useRegisterIdentification,
+} from "../identification-field";
 import RegisterPhoneField from "../phone-field";
 import { DEFAULT_PHONE_CODE } from "@/constants/forms";
 import { REGISTER_AS_INSURANCE_BROKER } from "@/lib/sektor-api/mutations";
@@ -72,10 +75,13 @@ const InsuranceBrokerForm = ({
     handleInsuranceBrokerFormInputChange({ input, event, setInput, setErrors });
   };
 
+  const identification = useRegisterIdentification();
+
   const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const isValidForm = validateFormFields({ input, errors, setErrors });
-    if (!isValidForm) return;
+    const isValidIdentification = identification.validate();
+    if (!isValidForm || !isValidIdentification) return;
 
     const { name, email, password, sex, license, licenseType, phone, phoneCode } = input;
     const formattedLicense = `${licenseType}${license}`;
@@ -84,6 +90,7 @@ const InsuranceBrokerForm = ({
     registerAsInsuranceBroker({
       variables: {
         input: {
+          identification: identification.value,
           name,
           email,
           phone: `${phoneCode}${phone}`,
@@ -145,6 +152,7 @@ const InsuranceBrokerForm = ({
           disabled={loading}
           onChange={handleInputChange}
         />
+        <RegisterIdentificationField {...identification.fieldProps} disabled={loading} />
         <PasswordInput
           name="password"
           placeholder="Contraseña"

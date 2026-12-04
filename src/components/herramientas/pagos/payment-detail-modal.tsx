@@ -13,6 +13,7 @@ import {
 } from "@/lib/sektor-api/queries";
 import { SubscriptionPlan } from "@/lib/sektor-api/__generated__/types";
 import { PlanBadge } from "@/components/companies/subscription/plans";
+import InvoiceBuyerDataModal from "./invoice-buyer-data-modal";
 import { cn } from "@/utils/class-name";
 import {
   INVOICE_STATUS,
@@ -66,6 +67,9 @@ const PaymentDetailModal = ({ payment, onClose, onChanged }: Props) => {
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
+  // Asks the admin for the buyer's cédula/RIF when the invoice lacks it.
+  const [buyerModalOpen, setBuyerModalOpen] = useState(false);
+  const [buyerModalError, setBuyerModalError] = useState<string | null>(null);
 
   useEffect(() => {
     setCurrent(payment);
@@ -124,27 +128,47 @@ const PaymentDetailModal = ({ payment, onClose, onChanged }: Props) => {
     }
   };
 
-  // Re-reads the organization's data, so it works once the cédula/RIF or
-  // fiscal address is fixed, without waiting for the daily retry.
-  const handleRetryInvoice = async () => {
+  // Re-reads the organization's data, so it works once the cédula/RIF is
+  // there, without waiting for the daily retry. When it is missing, the admin
+  // types it in a modal and it is saved before retrying.
+  const handleRetryInvoice = async (buyer?: { identification: string; name: string | null }) => {
+    if (!buyer && current.invoice?.failure === "MISSING_BUYER_ID") {
+      setBuyerModalError(null);
+      setBuyerModalOpen(true);
+      return;
+    }
     try {
-      const { data } = await retryInvoice({ variables: { id: current.id } });
+      const { data } = await retryInvoice({
+        variables: {
+          id: current.id,
+          identification: buyer?.identification ?? null,
+          name: buyer?.name ?? null,
+        },
+      });
       const updated = data?.adminRetryFiscalInvoice;
       if (!updated) return;
       setCurrent(updated);
       onChanged(updated);
       const status = updated.invoice?.status;
+      const failure = updated.invoice?.failure;
+      if (status === "Failed" && failure === "MISSING_BUYER_ID") {
+        setBuyerModalError(
+          buyer ? "Sigue faltando el nombre de la organización; escríbelo abajo." : null
+        );
+        setBuyerModalOpen(true);
+        return;
+      }
+      setBuyerModalOpen(false);
       if (status === "Issued") {
         toast.success(`Factura emitida${updated.invoice?.number ? ` (N.º ${updated.invoice.number})` : ""}.`);
       } else if (status === "Failed") {
-        toast.error(
-          invoiceFailureText(updated.invoice?.failure) ?? "La factura volvió a fallar."
-        );
+        toast.error(invoiceFailureText(failure) ?? "La factura volvió a fallar.");
       } else {
         toast.info("Factura solicitada; el proveedor la está procesando.");
       }
     } catch (error) {
-      fail(error);
+      if (buyer) setBuyerModalError((error as Error)?.message || "No se pudo guardar.");
+      else fail(error);
     }
   };
 
@@ -170,6 +194,7 @@ const PaymentDetailModal = ({ payment, onClose, onChanged }: Props) => {
   };
 
   return (
+    <>
     <Modal
       open={Boolean(payment)}
       onCancel={onClose}
@@ -265,13 +290,13 @@ const PaymentDetailModal = ({ payment, onClose, onChanged }: Props) => {
                   </span>
                 )}
                 {completed && current.invoice.status === "Failed" && (
-                  <RetryInvoiceButton loading={retryingInvoice} disabled={busy} onClick={handleRetryInvoice} />
+                  <RetryInvoiceButton loading={retryingInvoice} disabled={busy} onClick={() => handleRetryInvoice()} />
                 )}
               </span>
             ) : completed ? (
               <span className="flex flex-col items-end gap-1">
                 Sin factura
-                <RetryInvoiceButton loading={retryingInvoice} disabled={busy} onClick={handleRetryInvoice} />
+                <RetryInvoiceButton loading={retryingInvoice} disabled={busy} onClick={() => handleRetryInvoice()} />
               </span>
             ) : (
               "Sin factura"
@@ -381,6 +406,15 @@ const PaymentDetailModal = ({ payment, onClose, onChanged }: Props) => {
         </section>
       </div>
     </Modal>
+    <InvoiceBuyerDataModal
+      open={buyerModalOpen}
+      payerName={current.payer?.name}
+      error={buyerModalError}
+      loading={retryingInvoice}
+      onCancel={() => setBuyerModalOpen(false)}
+      onSubmit={(buyer) => handleRetryInvoice(buyer)}
+    />
+    </>
   );
 };
 

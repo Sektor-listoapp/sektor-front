@@ -1,4 +1,7 @@
 import React, { FormEvent, useState } from "react";
+import RegisterIdentificationField, {
+  useRegisterIdentification,
+} from "../identification-field";
 import RegisterPhoneField from "../phone-field";
 import { DEFAULT_PHONE_CODE } from "@/constants/forms";
 import RegisterFormHeader from "../register-form-header";
@@ -65,16 +68,20 @@ const CustomerForm = ({ formRef, setIsSubmittingForm }: CustomerFormProps) => {
     handleCustomerFormInputChange({ input, event, setInput, setErrors });
   };
 
+  const identification = useRegisterIdentification();
+
   const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const isValidForm = validateFormFields({ input, errors, setErrors });
-    if (!isValidForm) return;
+    const isValidIdentification = identification.validate();
+    if (!isValidForm || !isValidIdentification) return;
 
     setIsSubmittingForm(true);
     const { name, email, birthdate, password, sex, phone, phoneCode } = input;
     registerAsCustomer({
       variables: {
         input: {
+          identification: identification.value,
           name,
           email,
           phone: `${phoneCode}${phone}`,
@@ -136,6 +143,7 @@ const CustomerForm = ({ formRef, setIsSubmittingForm }: CustomerFormProps) => {
           disabled={loading}
           onChange={handleInputChange}
         />
+        <RegisterIdentificationField {...identification.fieldProps} disabled={loading} />
         <PasswordInput
           name="password"
           placeholder="Contraseña"
