@@ -18,6 +18,7 @@ import ManualPaymentModal, { PaymentKind } from "@/components/herramientas/pagos
 import {
   INVOICE_STATUS,
   PERIOD_LABELS,
+  invoiceFailureText,
   STATUS_LABELS,
   STATUS_STYLES,
   date,
@@ -236,7 +237,15 @@ const PagosPage = () => {
       render: (_, row) =>
         row.invoice ? (
           <span className="flex flex-col text-xs leading-tight">
-            <span>{row.invoice.number ?? INVOICE_STATUS[row.invoice.status] ?? row.invoice.status}</span>
+            <span title={invoiceFailureText(row.invoice.failure) ?? undefined}>
+              {row.invoice.number ?? INVOICE_STATUS[row.invoice.status] ?? row.invoice.status}
+            </span>
+            {!row.invoice.number && row.invoice.failure === "MISSING_BUYER_ID" && (
+              <span className="text-red-700">Falta cédula/RIF</span>
+            )}
+            {!row.invoice.number && row.invoice.failure === "MISSING_FISCAL_ADDRESS" && (
+              <span className="text-red-700">Falta dirección fiscal</span>
+            )}
             {row.invoice.url && (
               <a href={row.invoice.url} target="_blank" rel="noopener noreferrer" className="underline">
                 PDF

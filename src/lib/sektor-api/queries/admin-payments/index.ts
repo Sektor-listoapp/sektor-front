@@ -80,6 +80,14 @@ export const ADMIN_APPROVE_PAYMENT_MUTATION = gql`
   }
 `;
 
+export const ADMIN_RETRY_FISCAL_INVOICE_MUTATION = gql`
+  mutation adminRetryFiscalInvoice($id: String!) {
+    adminRetryFiscalInvoice(id: $id) {
+      ${ROW_FIELDS}
+    }
+  }
+`;
+
 export const ADMIN_REJECT_PAYMENT_MUTATION = gql`
   mutation adminRejectPayment($id: String!, $note: String) {
     adminRejectPayment(id: $id, note: $note) {

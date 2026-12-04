@@ -16,6 +16,7 @@ import {
 import Spinner from "@/components/ui/spinner";
 import { cn } from "@/utils/class-name";
 import { PAID_PLANS, PLAN_LABELS, PlanBadge } from "./plans";
+import { invoiceFailureText } from "@/components/herramientas/pagos/format";
 
 type DetailField = { label: string; value: string };
 
@@ -356,7 +357,7 @@ const SubscriptionModal = ({ organization, onClose, onChanged }: Props) => {
                               <span className="text-xs text-gray-500">PDF no disponible</span>
                             )}
                             {payment.invoice.failure && (
-                              <span className="text-xs text-red-700">{payment.invoice.failure}</span>
+                              <span className="text-xs text-red-700">{invoiceFailureText(payment.invoice.failure)}</span>
                             )}
                           </span>
                         ) : (

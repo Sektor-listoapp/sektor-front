@@ -56,3 +56,21 @@ export const ves = (value?: number | null) =>
 
 export const isToValidate = (status: string) =>
   status === "Pending" || status === "Processing";
+
+// Why the fiscal invoice could not be issued (backend FiscalInvoiceFailureReason,
+// or HKA's own code). Data problems are retried by the daily scheduler
+// (reconcileFiscalInvoices) once the organization's data is fixed.
+const INVOICE_FAILURES: Record<string, string> = {
+  MISSING_BUYER_ID:
+    "Falta el nombre o la identificación fiscal (cédula o RIF) del comprador. Complétala en el perfil de la organización (Mi cuenta) y pulsa «Reintentar factura» en el detalle del pago, o espera al reintento automático diario.",
+  MISSING_FISCAL_ADDRESS:
+    "Falta la dirección fiscal de la organización. Complétala en su perfil y pulsa «Reintentar factura» en el detalle del pago, o espera al reintento automático diario.",
+  HKA_VALIDATION:
+    "El proveedor de facturación (The Factory HKA) rechazó los datos de la factura.",
+  HKA_AUTH:
+    "No se pudo iniciar sesión en el proveedor de facturación (The Factory HKA). Se reintenta automáticamente.",
+  UNKNOWN: "Error desconocido del proveedor de facturación.",
+};
+
+export const invoiceFailureText = (failure?: string | null) =>
+  failure ? INVOICE_FAILURES[failure] ?? `Error del proveedor de facturación: ${failure}` : null;

@@ -8,6 +8,7 @@ import {
   ADMIN_APPROVE_PAYMENT_MUTATION,
   ADMIN_ATTACH_PAYMENT_EVIDENCE_MUTATION,
   ADMIN_REJECT_PAYMENT_MUTATION,
+  ADMIN_RETRY_FISCAL_INVOICE_MUTATION,
   AdminPaymentRow,
 } from "@/lib/sektor-api/queries";
 import { SubscriptionPlan } from "@/lib/sektor-api/__generated__/types";
@@ -20,6 +21,7 @@ import {
   STATUS_STYLES,
   date,
   dateTime,
+  invoiceFailureText,
   isToValidate,
   usd,
   ves,
@@ -39,6 +41,25 @@ interface Props {
   onClose: () => void;
   onChanged: (payment: AdminPaymentRow) => void;
 }
+
+const RetryInvoiceButton = ({
+  loading,
+  disabled,
+  onClick,
+}: {
+  loading: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
+    className="mt-1 h-8 px-3 rounded-full border border-blue-500 text-xs font-bold hover:bg-blue-50 disabled:opacity-50"
+  >
+    {loading ? "Reintentando…" : "Reintentar factura"}
+  </button>
+);
 
 const PaymentDetailModal = ({ payment, onClose, onChanged }: Props) => {
   const [current, setCurrent] = useState<AdminPaymentRow | null>(payment);
@@ -62,7 +83,10 @@ const PaymentDetailModal = ({ payment, onClose, onChanged }: Props) => {
   const [attach, { loading: attaching }] = useMutation<{
     adminAttachPaymentEvidence: AdminPaymentRow;
   }>(ADMIN_ATTACH_PAYMENT_EVIDENCE_MUTATION);
-  const busy = approving || rejecting || attaching;
+  const [retryInvoice, { loading: retryingInvoice }] = useMutation<{
+    adminRetryFiscalInvoice: AdminPaymentRow;
+  }>(ADMIN_RETRY_FISCAL_INVOICE_MUTATION);
+  const busy = approving || rejecting || attaching || retryingInvoice;
 
   if (!current) return null;
   const isCourse = current.purpose === "AcademyCourse";
@@ -95,6 +119,30 @@ const PaymentDetailModal = ({ payment, onClose, onChanged }: Props) => {
             ? "Pago aprobado: el curso quedó activo y se solicitó la factura."
             : "Pago aprobado: el plan quedó activo y se solicitó la factura."
       );
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  // Re-reads the organization's data, so it works once the cédula/RIF or
+  // fiscal address is fixed, without waiting for the daily retry.
+  const handleRetryInvoice = async () => {
+    try {
+      const { data } = await retryInvoice({ variables: { id: current.id } });
+      const updated = data?.adminRetryFiscalInvoice;
+      if (!updated) return;
+      setCurrent(updated);
+      onChanged(updated);
+      const status = updated.invoice?.status;
+      if (status === "Issued") {
+        toast.success(`Factura emitida${updated.invoice?.number ? ` (N.º ${updated.invoice.number})` : ""}.`);
+      } else if (status === "Failed") {
+        toast.error(
+          invoiceFailureText(updated.invoice?.failure) ?? "La factura volvió a fallar."
+        );
+      } else {
+        toast.info("Factura solicitada; el proveedor la está procesando.");
+      }
     } catch (error) {
       fail(error);
     }
@@ -212,8 +260,18 @@ const PaymentDetailModal = ({ payment, onClose, onChanged }: Props) => {
                   <span className="text-xs text-gray-500">PDF no disponible</span>
                 )}
                 {current.invoice.failure && (
-                  <span className="text-xs text-red-700">{current.invoice.failure}</span>
+                  <span className="max-w-xs text-right text-xs text-red-700">
+                    {invoiceFailureText(current.invoice.failure)}
+                  </span>
                 )}
+                {completed && current.invoice.status === "Failed" && (
+                  <RetryInvoiceButton loading={retryingInvoice} disabled={busy} onClick={handleRetryInvoice} />
+                )}
+              </span>
+            ) : completed ? (
+              <span className="flex flex-col items-end gap-1">
+                Sin factura
+                <RetryInvoiceButton loading={retryingInvoice} disabled={busy} onClick={handleRetryInvoice} />
               </span>
             ) : (
               "Sin factura"
