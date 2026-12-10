@@ -1441,6 +1441,10 @@ export type Mutation = {
   createSurvey: SurveyType;
   createTracking: TrackingType;
   deleteAcademyCourse: Scalars['Boolean']['output'];
+  /** Admin only: moves a student from a course to another; they start the target course from zero */
+  moveAcademyCourseStudent: Scalars['Boolean']['output'];
+  /** Admin only: removes a student's enrollment from a course */
+  removeAcademyCourseStudent: Scalars['Boolean']['output'];
   /** Admin: deletes a profile without courses. The user account is kept. */
   deleteAcademyInstructor: Scalars['Boolean']['output'];
   deleteAdvertisement: Scalars['Boolean']['output'];
@@ -1666,6 +1670,19 @@ export type MutationCreateSurveyArgs = {
 
 export type MutationCreateTrackingArgs = {
   input: TrackingInputType;
+};
+
+
+export type MutationMoveAcademyCourseStudentArgs = {
+  courseId: Scalars['String']['input'];
+  studentId: Scalars['String']['input'];
+  targetCourseId: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveAcademyCourseStudentArgs = {
+  courseId: Scalars['String']['input'];
+  studentId: Scalars['String']['input'];
 };
 
 

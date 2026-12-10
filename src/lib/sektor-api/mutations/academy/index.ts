@@ -20,6 +20,26 @@ export const UPDATE_ACADEMY_COURSE = gql`
   }
 `;
 
+export const MOVE_ACADEMY_COURSE_STUDENT = gql`
+  mutation MoveAcademyCourseStudent(
+    $courseId: String!
+    $studentId: String!
+    $targetCourseId: String!
+  ) {
+    moveAcademyCourseStudent(
+      courseId: $courseId
+      studentId: $studentId
+      targetCourseId: $targetCourseId
+    )
+  }
+`;
+
+export const REMOVE_ACADEMY_COURSE_STUDENT = gql`
+  mutation RemoveAcademyCourseStudent($courseId: String!, $studentId: String!) {
+    removeAcademyCourseStudent(courseId: $courseId, studentId: $studentId)
+  }
+`;
+
 export const DELETE_ACADEMY_COURSE = gql`
   mutation DeleteAcademyCourse($id: String!, $force: Boolean) {
     deleteAcademyCourse(id: $id, force: $force)

@@ -88,6 +88,12 @@ const FRIENDLY_ERRORS: Record<string, string> = {
   "A valid email is required": "Ingresa un correo válido",
   "Only an admin or the instructor can edit this profile":
     "Solo un administrador o el propio docente puede editar este perfil",
+  "Enrollment not found": "El alumno ya no está inscrito en este curso",
+  "Target course not found": "No encontramos el curso de destino",
+  "The student is already in this course": "El alumno ya está en este curso",
+  "The student is already enrolled in the target course":
+    "El alumno ya está inscrito en el curso de destino",
+  "The target course is full": "El curso de destino no tiene cupos",
   "Academy asset must be uploaded first":
     "Uno de los archivos no terminó de subirse. Intenta de nuevo.",
 };
