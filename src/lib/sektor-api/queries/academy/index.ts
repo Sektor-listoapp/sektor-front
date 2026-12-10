@@ -92,6 +92,18 @@ export const ACADEMY_CALENDAR_ITEMS_QUERY = gql`
   }
 `;
 
+export const ACADEMY_COURSE_STUDENTS_QUERY = gql`
+  query AcademyCourseStudents($courseId: String!) {
+    academyCourseStudents(courseId: $courseId) {
+      id
+      name
+      email
+      enrolledAt
+      status
+    }
+  }
+`;
+
 export const ACADEMY_STUDENTS_QUERY = gql`
   query AcademyStudents {
     academyStudents {

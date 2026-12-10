@@ -102,6 +102,15 @@ export enum AcademyCourseAssetType {
   CourseVideo = 'CourseVideo'
 }
 
+export type AcademyCourseStudent = {
+  __typename?: 'AcademyCourseStudent';
+  email: Scalars['String']['output'];
+  enrolledAt: Scalars['DateTime']['output'];
+  id: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  status: AcademyEnrollmentStatus;
+};
+
 export type AcademyCourseAssetUpload = {
   __typename?: 'AcademyCourseAssetUpload';
   assetId: Scalars['String']['output'];
@@ -2507,6 +2516,8 @@ export type Query = {
   academyCourse?: Maybe<AcademyCourse>;
   academyCoursePaymentQuote: AcademyCoursePaymentQuote;
   academyCoursePaymentStatus: AcademyCoursePaymentStatus;
+  /** Students enrolled in a course (Active/Approved/Completed) */
+  academyCourseStudents: Array<AcademyCourseStudent>;
   academyCourses: Array<AcademyCourseListItem>;
   academyDashboard: AcademyDashboard;
   academyInstructor?: Maybe<AcademyInstructor>;
@@ -2610,6 +2621,11 @@ export type Query = {
 
 export type QueryAcademyCourseArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type QueryAcademyCourseStudentsArgs = {
+  courseId: Scalars['String']['input'];
 };
 
 

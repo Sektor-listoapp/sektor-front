@@ -11,6 +11,7 @@ import AcademyLayout, {
 } from "@/components/academy/academy-layout";
 import { friendlyError, isAcademyAdmin } from "@/components/academy/constants";
 import CourseForm from "@/components/academy/admin/course-form";
+import CourseStudents from "@/components/academy/admin/course-students";
 import { ROUTES } from "@/constants/router";
 import { ACADEMY_COURSE_ADMIN_QUERY } from "@/lib/sektor-api/queries";
 import { Query } from "@/lib/sektor-api/__generated__/types";
@@ -44,8 +45,11 @@ const EditCoursePage = () => {
           {error ? friendlyError(error) : "Curso no encontrado"}
         </p>
       ) : (
-        // key forces a fresh form if the course id changes
-        <CourseForm key={course.id} course={course} />
+        <>
+          {/* key forces a fresh form if the course id changes */}
+          <CourseForm key={course.id} course={course} />
+          <CourseStudents courseId={course.id} />
+        </>
       )}
     </AcademyLayout>
   );
